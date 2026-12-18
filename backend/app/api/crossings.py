@@ -2,7 +2,8 @@ import structlog
 from datetime import datetime, timezone, timedelta
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select, and_, func, extract, desc
+from sqlalchemy import select, and_, case, func, extract, desc
+from sqlalchemy.orm import aliased
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.port import PortOfEntry, LaneType
@@ -13,12 +14,31 @@ from app.schemas.crossing import (
     CrossingMapMarker,
     LaneWaitTime,
     HistoryPoint,
+    CameraLink,
     HistoryResponse,
+    LaneComparison,
+    LaneComparisonResponse,
 )
-from app.services.cache import get_all_live_waits, get_live_wait
+from app.services.cache import cache_json, get_all_live_waits, get_cached_json, get_live_wait
+from app.services.hours import is_open_now
+from app.seed.cameras import CAMERAS
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/crossings", tags=["crossings"])
+
+
+def port_extra_fields(port: PortOfEntry) -> dict:
+    """Area, hours and status fields shared by the summary and detail responses."""
+    open_now = is_open_now(port.hours, port.timezone, datetime.now(timezone.utc))
+    if port.port_status and port.port_status.strip().lower() == "closed":
+        open_now = False
+    return {
+        "area": port.area,
+        "hours": port.hours,
+        "portStatus": port.port_status,
+        "openNow": open_now,
+        "notice": port.construction_notice,
+    }
 
 
 def wait_to_status(wait_minutes: Optional[int]) -> str:
@@ -172,6 +192,7 @@ async def list_crossings(db: AsyncSession = Depends(get_db)):
             lanes=lane_waits,
             trend=trend,
             lastUpdated=last_updated,
+            **port_extra_fields(port),
         ))
 
     return summaries
@@ -291,6 +312,11 @@ async def get_crossing(crossing_id: int, db: AsyncSession = Depends(get_db)):
         timezone=port.timezone,
         lanes=lane_waits,
         recentHistory=recent_history,
+        cameras=[
+            CameraLink(url=c["url"], nameEn=c["name_en"], nameEs=c["name_es"])
+            for c in CAMERAS.get(port.cbp_port_id, [])
+        ],
+        **port_extra_fields(port),
     )
 
 
@@ -298,9 +324,17 @@ async def get_crossing(crossing_id: int, db: AsyncSession = Depends(get_db)):
 async def get_crossing_history(
     crossing_id: int,
     lane_type: str = Query(default="standard_vehicle"),
+    days: int = Query(default=56, ge=7, le=120),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get historical aggregated patterns for a crossing."""
+    """Typical wait by weekday and hour, in the port's local time.
+
+    dayOfWeek follows Postgres: 0 = Sunday … 6 = Saturday. Medians over the last `days` days.
+    """
+    port = (await db.execute(select(PortOfEntry).where(PortOfEntry.id == crossing_id))).scalar_one_or_none()
+    if not port:
+        raise HTTPException(status_code=404, detail="Crossing not found")
+
     # Resolve lane type
     lane_result = await db.execute(
         select(LaneType).where(LaneType.code == lane_type)
@@ -309,13 +343,18 @@ async def get_crossing_history(
     if not lane:
         raise HTTPException(status_code=400, detail=f"Unknown lane type: {lane_type}")
 
-    # Query aggregated historical data (last 90 days)
-    cutoff = datetime.now(timezone.utc) - timedelta(days=90)
+    cache_key = f"hist:{crossing_id}:{lane.id}:{days}"
+    cached = await get_cached_json(cache_key)
+    if cached:
+        return HistoryResponse(**cached)
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    local_time = func.timezone(port.timezone, WaitTimeObservation.observed_at)
 
     result = await db.execute(
         select(
-            extract("dow", WaitTimeObservation.observed_at).label("dow"),
-            extract("hour", WaitTimeObservation.observed_at).label("hour"),
+            extract("dow", local_time).label("dow"),
+            extract("hour", local_time).label("hour"),
             func.count().label("cnt"),
             func.percentile_cont(0.5).within_group(
                 WaitTimeObservation.wait_minutes
@@ -343,16 +382,89 @@ async def get_crossing_history(
         HistoryPoint(
             hour=int(row[1]),
             dayOfWeek=int(row[0]),
-            medianWait=float(row[3]) if row[3] else None,
-            p25Wait=float(row[4]) if row[4] else None,
-            p75Wait=float(row[5]) if row[5] else None,
+            medianWait=float(row[3]) if row[3] is not None else None,
+            p25Wait=float(row[4]) if row[4] is not None else None,
+            p75Wait=float(row[5]) if row[5] is not None else None,
             sampleCount=int(row[2]),
         )
         for row in rows
     ]
 
-    return HistoryResponse(
+    response = HistoryResponse(
         portId=crossing_id,
         laneTypeId=lane.id,
         data=data,
+        timezone=port.timezone,
+        days=days,
     )
+    await cache_json(cache_key, response.model_dump(mode="json"), ttl=3600)
+    return response
+
+
+# Fast lanes and the regular lane each one is meant to beat
+LANE_PAIRS = [
+    ("sentri", "standard_vehicle"),
+    ("ready_lane", "standard_vehicle"),
+    ("pedestrian_ready", "pedestrian"),
+]
+MIN_PAIR_SAMPLES = 20
+
+
+@router.get("/{crossing_id}/lane-comparison", response_model=LaneComparisonResponse)
+async def get_lane_comparison(
+    crossing_id: int,
+    days: int = Query(default=30, ge=7, le=120),
+    db: AsyncSession = Depends(get_db),
+):
+    """How much SENTRI / Ready Lane / Ped Ready save versus the regular lane, and how often they were slower.
+
+    Compares the two lanes at the same moments (each ingestion run stamps all lanes with one observed_at).
+    Pairs with fewer than MIN_PAIR_SAMPLES matched moments are left out.
+    """
+    port = (await db.execute(select(PortOfEntry.id).where(PortOfEntry.id == crossing_id))).scalar_one_or_none()
+    if port is None:
+        raise HTTPException(status_code=404, detail="Crossing not found")
+
+    cache_key = f"lanecmp:{crossing_id}:{days}"
+    cached = await get_cached_json(cache_key)
+    if cached:
+        return LaneComparisonResponse(**cached)
+
+    lane_ids = dict((await db.execute(select(LaneType.code, LaneType.id))).all())
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    fast, base = aliased(WaitTimeObservation), aliased(WaitTimeObservation)
+
+    pairs = []
+    for fast_code, base_code in LANE_PAIRS:
+        if fast_code not in lane_ids or base_code not in lane_ids:
+            continue
+        saved = base.wait_minutes - fast.wait_minutes
+        row = (await db.execute(
+            select(
+                func.count().label("n"),
+                func.percentile_cont(0.5).within_group(saved).label("median_saved"),
+                func.avg(case((fast.wait_minutes > base.wait_minutes, 1.0), else_=0.0)).label("slower"),
+            )
+            .select_from(fast)
+            .join(base, and_(base.port_id == fast.port_id, base.observed_at == fast.observed_at))
+            .where(
+                fast.port_id == crossing_id,
+                fast.lane_type_id == lane_ids[fast_code],
+                base.lane_type_id == lane_ids[base_code],
+                fast.observed_at >= cutoff,
+                fast.wait_minutes.isnot(None), base.wait_minutes.isnot(None),
+                fast.is_closed.is_(False), base.is_closed.is_(False),
+            )
+        )).one()
+        if row.n >= MIN_PAIR_SAMPLES:
+            pairs.append(LaneComparison(
+                fastLane=fast_code,
+                baseLane=base_code,
+                samples=row.n,
+                medianSavedMinutes=round(float(row.median_saved), 1),
+                slowerShare=round(float(row.slower), 3),
+            ))
+
+    response = LaneComparisonResponse(portId=crossing_id, days=days, pairs=pairs)
+    await cache_json(cache_key, response.model_dump(mode="json"), ttl=3600)
+    return response

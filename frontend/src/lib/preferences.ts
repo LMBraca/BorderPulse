@@ -1,5 +1,22 @@
 const PREFERRED_LANE_KEY = "borderpulse_preferred_lane";
 const TEMPERATURE_UNIT_KEY = "borderpulse_temperature_unit";
+const HOME_VIEW_KEY = "borderpulse_home_view";
+
+export type HomeView = "cards" | "table";
+
+export function getHomeView(): HomeView {
+  if (typeof window === "undefined") return "cards";
+  try {
+    return localStorage.getItem(HOME_VIEW_KEY) === "table" ? "table" : "cards";
+  } catch {}
+  return "cards";
+}
+
+export function setHomeView(view: HomeView): void {
+  try {
+    localStorage.setItem(HOME_VIEW_KEY, view);
+  } catch {}
+}
 
 export type TemperatureUnit = "fahrenheit" | "celsius";
 

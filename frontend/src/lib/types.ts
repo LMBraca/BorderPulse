@@ -23,6 +23,11 @@ export interface CrossingSummary {
   lanes: LaneWaitTime[];
   trend: "rising" | "falling" | "stable" | null;
   lastUpdated: string | null;
+  area: string | null; // metro-area slug, e.g. "el-paso-juarez"
+  hours: string | null; // CBP's posted hours, e.g. "6 am-10 pm"
+  portStatus: string | null;
+  openNow: boolean | null; // null when the hours can't be interpreted
+  notice: string | null; // CBP construction notice
 }
 
 export interface CrossingDetail extends CrossingSummary {
@@ -34,6 +39,13 @@ export interface CrossingDetail extends CrossingSummary {
     laneTypeId: number;
     waitMinutes: number | null;
   }[];
+  cameras?: CameraLink[]; // official live-camera pages (absent from older API versions)
+}
+
+export interface CameraLink {
+  url: string;
+  nameEn: string;
+  nameEs: string;
 }
 
 export interface CrossingMapMarker {

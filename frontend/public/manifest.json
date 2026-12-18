@@ -1,6 +1,6 @@
 {
-  "name": "BorderPulse",
-  "short_name": "BorderPulse",
+  "name": "CronoBorder",
+  "short_name": "CronoBorder",
   "description": "Real-time US-Mexico border crossing wait times and predictions",
   "start_url": "/",
   "display": "standalone",

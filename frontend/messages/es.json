@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "BorderPulse",
+    "appName": "CronoBorder",
     "tagline": "Tiempos de espera en la frontera",
     "refresh": "Actualizar",
     "retry": "Reintentar",
@@ -16,7 +16,9 @@
     "perDay": "/dia",
     "cbpStale": "Los datos de CBP no se han actualizado en {time}. Mostrando ultimos tiempos conocidos.",
     "daysAgo": "{days}d {hrs}h",
-    "cbpNoData": "No hay datos disponibles de CBP. Los tiempos de espera pueden no estar disponibles."
+    "cbpNoData": "No hay datos disponibles de CBP. Los tiempos de espera pueden no estar disponibles.",
+    "openNow": "Abierto ahora",
+    "closedNow": "Cerrado ahora"
   },
   "nav": {
     "home": "Inicio",
@@ -37,14 +39,28 @@
       "AZ": "Arizona",
       "NM": "Nuevo México",
       "TX": "Texas"
-    }
+    },
+    "allAreas": "Todas las zonas",
+    "nearMe": "Cerca de mí",
+    "nearest": "Más cercanos a ti",
+    "locating": "Buscando tu ubicación…",
+    "locationDenied": "Se negó el permiso de ubicación. Actívalo en la configuración del navegador o del dispositivo para ordenar por distancia.",
+    "locationUnavailable": "No se pudo obtener tu ubicación.",
+    "viewCards": "Tarjetas",
+    "viewTable": "Tabla",
+    "byCity": "Tiempos de espera por ciudad"
   },
   "crossing": {
     "notFound": "Cruce no encontrado",
     "goBack": "Volver",
     "weather": "Clima",
     "lanesOpen": "{count} {count, plural, one {carril} other {carriles}} abiertos",
-    "lanesOfMax": "{open} de {max} carriles abiertos"
+    "lanesOfMax": "{open} de {max} carriles abiertos",
+    "hours": "Horario",
+    "cbpNotice": "Aviso de CBP",
+    "exchangeRate": "Tipo de cambio",
+    "moreInArea": "Más garitas en {area}",
+    "embedLink": "Agrégalo a tu sitio web"
   },
   "lanes": {
     "standard_vehicle": "Estandar",
@@ -166,10 +182,129 @@
     "languageDesc": "Idioma de la aplicacion y prefijo de URL",
     "about": "Acerca de",
     "aboutText1": "Tiempos de espera en la frontera EE.UU.-Mexico en tiempo real y predicciones. Datos de la API de CBP, actualizados aproximadamente cada 15 minutos.",
-    "aboutText2": "Predicciones basadas en patrones historicos por dia de la semana y hora del dia. Mejoran conforme se acumulan datos."
+    "aboutText2": "Predicciones basadas en patrones historicos por dia de la semana y hora del dia. Mejoran conforme se acumulan datos.",
+    "widgetLink": "Agrega los tiempos de espera a tu sitio web"
   },
   "metadata": {
-    "title": "BorderPulse — Tiempos de espera en la frontera",
+    "title": "CronoBorder — Tiempos de espera en la frontera",
     "description": "Tiempos de espera en cruces fronterizos EE.UU.-Mexico en tiempo real, predicciones y sugerencias."
+  },
+  "areas": {
+    "san-diego-tijuana": "Tijuana – San Diego",
+    "calexico-mexicali": "Mexicali – Calexico",
+    "yuma-san-luis": "San Luis R.C. – Yuma",
+    "lukeville-sonoyta": "Sonoyta – Lukeville",
+    "nogales": "Nogales",
+    "douglas-agua-prieta": "Agua Prieta – Douglas",
+    "columbus-palomas": "Palomas – Columbus",
+    "el-paso-juarez": "Juárez – El Paso",
+    "presidio-ojinaga": "Ojinaga – Presidio",
+    "del-rio-acuna": "Acuña – Del Rio",
+    "eagle-pass-piedras-negras": "Piedras Negras – Eagle Pass",
+    "laredo-nuevo-laredo": "Nuevo Laredo – Laredo",
+    "mcallen-reynosa": "Reynosa – McAllen",
+    "rio-grande-city-roma": "Camargo – Rio Grande City y Roma",
+    "brownsville-matamoros": "Matamoros – Brownsville"
+  },
+  "weekly": {
+    "title": "Semana típica",
+    "subtitle": "Espera mediana ({lane}) por hora en las últimas {weeks} semanas, en hora local. Es un patrón pasado, no un pronóstico.",
+    "lightest": "Hora más ligera, 6:00 – 22:00",
+    "notEnough": "Todavía no hay suficiente historial para este carril. La tabla se completa después de aproximadamente una semana de datos.",
+    "shorter": "Menos",
+    "longer": "Más",
+    "noData": "Sin datos",
+    "minutes": "min",
+    "cell": "{day} {hour}: unos {mins} min",
+    "cellNoData": "{day} {hour}: datos insuficientes",
+    "today": "Hoy",
+    "gridLabel": "Espera típica por día y hora",
+    "days": {
+      "0": "Dom",
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mié",
+      "4": "Jue",
+      "5": "Vie",
+      "6": "Sáb"
+    }
+  },
+  "laneCompare": {
+    "title": "Carriles rápidos vs. regulares",
+    "pair": "{fast} vs. {base}",
+    "saves": "Normalmente ahorra {mins} min",
+    "noSaving": "Normalmente no es más rápido",
+    "slower": "Más lento que {base} el {pct}% del tiempo",
+    "neverSlower": "Ni una vez más lento que {base} en {days} días",
+    "nowFaster": "Ahora: {mins} min más rápido",
+    "nowSlower": "Ahora: {mins} min más lento que {base}",
+    "nowSame": "Ahora: más o menos igual",
+    "footnote": "Comparado en los mismos momentos durante los últimos {days} días."
+  },
+  "table": {
+    "crossing": "Cruce",
+    "distance": "Distancia",
+    "updated": "Actualizado",
+    "sortBy": "Ordenar por espera de {lane}"
+  },
+  "alerts": {
+    "title": "Alerta de espera",
+    "prompt": "Avísame cuando {lane} esté en o por debajo de",
+    "minutes": "{n} min",
+    "repeat": "Repetir",
+    "repeatOn": "Cada vez que baje, durante 30 días",
+    "repeatOff": "Una vez, en las próximas 24 horas",
+    "alreadyUnder": "Ahora está en {wait} min, así que te avisaremos en la próxima actualización.",
+    "set": "Activar alerta",
+    "update": "Actualizar alerta",
+    "saving": "Guardando…",
+    "saved": "Alerta activada. Te enviaremos una notificación.",
+    "active": "Activa: {lane} en {n} min o menos",
+    "activeOnce": "una vez",
+    "activeRepeat": "se repite",
+    "remove": "Quitar",
+    "error": "No se pudo guardar la alerta. Revisa tu conexión e inténtalo de nuevo.",
+    "limit": "Ya tienes {max} alertas. Quita una primero.",
+    "settingsGroup": "Alertas",
+    "settingsTitle": "Alertas de espera",
+    "settingsDesc": "Alertas activas en este navegador",
+    "iosInstall": "En iPhone, primero agrega CronoBorder a tu pantalla de inicio (Compartir y luego Agregar a inicio) y activa la alerta desde ahí. O descarga la app de CronoBorder.",
+    "unsupportedBrowser": "Este navegador no puede mostrar notificaciones. Prueba con Chrome, Edge o Firefox, o descarga la app de CronoBorder.",
+    "deniedBrowser": "Las notificaciones están bloqueadas para este sitio. Permítelas en la configuración del sitio de tu navegador y vuelve a intentarlo.",
+    "noneBrowser": "Aún no tienes alertas. Abre un cruce y activa una en Alerta de espera."
+  },
+  "seo": {
+    "crossingTitle": "Garita {name}: tiempo de espera ahora | CronoBorder",
+    "crossingDescription": "Tiempos de espera en vivo en {name}, de {cityMx} a {cityUs}: auto, SENTRI, Ready Lane y peatonal, con datos de la CBP actualizados cada pocos minutos y los mejores horarios para cruzar.",
+    "cityTitle": "Tiempos de espera en {area} ahora | CronoBorder",
+    "cityDescription": "Tiempos de espera en vivo en {count, plural, one {la garita de {area}} other {las # garitas de {area}}} ({names}), con datos de la CBP actualizados cada pocos minutos.",
+    "cityHeading": "Tiempos de espera: {area}",
+    "cityIntro": "Tiempos de espera en vivo hacia Estados Unidos en {count, plural, one {la garita} other {las # garitas}} de {area}, con datos de la CBP (Aduanas y Protección Fronteriza de EE. UU.). Esta página se actualiza cada minuto.",
+    "otherCities": "Otras ciudades fronterizas",
+    "notFound": "No encontramos esa página.",
+    "backHome": "Ver todas las garitas"
+  },
+  "embed": {
+    "title": "Tiempos de espera en {name} · CronoBorder",
+    "unavailable": "Los tiempos de espera no están disponibles ahora.",
+    "updated": "Actualizado {ago}",
+    "poweredBy": "CronoBorder"
+  },
+  "widget": {
+    "metaTitle": "Widget gratis de tiempos de espera en la frontera para tu sitio | CronoBorder",
+    "metaDescription": "Muestra en tu sitio los tiempos de espera en vivo de la frontera México–EE. UU.: elige una garita y copia una línea de código. Se actualiza cada minuto, en español o inglés.",
+    "heading": "Agrega los tiempos de espera a tu sitio web",
+    "intro": "Gratis para cualquier sitio: elige una garita, copia el código y pégalo en el HTML de tu página. El widget se actualiza solo cada minuto.",
+    "crossing": "Garita",
+    "language": "Idioma",
+    "theme": "Tema",
+    "dark": "Oscuro",
+    "light": "Claro",
+    "code": "Código para insertar",
+    "copy": "Copiar código",
+    "copied": "Copiado",
+    "free": "Uso gratuito. Por favor conserva el enlace a CronoBorder.",
+    "preview": "Vista previa",
+    "iframeTitle": "Tiempos de espera en {name}"
   }
 }

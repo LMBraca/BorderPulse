@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { ArrowLeft } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import CrossingCard from "@/components/CrossingCard";
+import FreshnessIndicator from "@/components/FreshnessIndicator";
+import { getCrossings } from "@/lib/api";
+import { areasWestToEast } from "@/lib/areas";
+import type { CrossingSummary } from "@/lib/types";
+
+/** One metro area's crossings, refreshed every minute like the home list. */
+export default function CityClient({ slug, initialCrossings }: { slug: string; initialCrossings: CrossingSummary[] | null }) {
+  const t = useTranslations("seo");
+  const th = useTranslations("home");
+  const ta = useTranslations("areas");
+  const [all, setAll] = useState<CrossingSummary[] | null>(initialCrossings);
+
+  useEffect(() => {
+    const load = () => getCrossings().then(setAll).catch(() => undefined);
+    if (!initialCrossings) load();
+    const id = setInterval(load, 60_000);
+    return () => clearInterval(id);
+  }, [initialCrossings]);
+
+  const inArea = useMemo(() => (all ?? []).filter((c) => c.area === slug), [all, slug]);
+  const others = useMemo(() => areasWestToEast(all ?? []).filter((a) => a !== slug), [all, slug]);
+  const area = ta(slug);
+  const latest = inArea.reduce<string | null>((m, c) => (c.lastUpdated && (!m || c.lastUpdated > m) ? c.lastUpdated : m), null);
+
+  return (
+    <div className="min-h-dvh pb-[110px] lg:pb-10">
+      <main className="px-4 lg:px-7 pt-5">
+        <div className="max-w-[1200px] mx-auto">
+          <Link
+            href={`/?area=${slug}`}
+            className="inline-flex items-center gap-1.5 text-[12px] text-[#64748B] hover:text-[#94A3B8]"
+            data-testid="city-back"
+          >
+            <ArrowLeft size={14} aria-hidden /> {th("allCrossings")}
+          </Link>
+          <h1 className="font-display font-bold text-[22px] text-[#F1F5F9] mt-3" style={{ letterSpacing: -0.5 }}>
+            {t("cityHeading", { area })}
+          </h1>
+          <p className="text-[13px] text-[#94A3B8] mt-1.5 max-w-[640px]">{t("cityIntro", { area, count: inArea.length })}</p>
+          <div className="mt-2">
+            <FreshnessIndicator lastUpdated={null} dataLastUpdated={latest} />
+          </div>
+
+          {all === null ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mt-4">
+              {[0, 1, 2].map((i) => <div key={i} className="skeleton h-[88px] rounded-card" />)}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mt-4" data-testid="city-crossings">
+              {inArea.map((c) => (
+                <CrossingCard key={c.id} crossing={c} />
+              ))}
+            </div>
+          )}
+
+          {others.length > 0 && (
+            <nav className="mt-8" aria-labelledby="other-cities">
+              <p id="other-cities" className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+                {t("otherCities")}
+              </p>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+                {others.map((a) => (
+                  <li key={a}>
+                    <Link href={`/city/${a}`} className="text-[12px] text-[#64748B] hover:text-[#94A3B8] hover:underline">
+                      {ta(a)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

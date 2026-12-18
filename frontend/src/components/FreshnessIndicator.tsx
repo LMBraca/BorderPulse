@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useNow } from "@/lib/useNow";
 
 interface FreshnessIndicatorProps {
   lastUpdated: string | null;
@@ -9,13 +10,16 @@ interface FreshnessIndicatorProps {
 
 export default function FreshnessIndicator({ lastUpdated, dataLastUpdated }: FreshnessIndicatorProps) {
   const t = useTranslations("common");
+  const now = useNow();
 
   const displayTime = dataLastUpdated || lastUpdated;
-  const isStale = !displayTime || Date.now() - new Date(displayTime).getTime() > 600000;
+  // Server render and hydration: no relative time yet (it would differ from the browser's)
+  if (now === null) return <span className="text-xs text-slate-500" aria-hidden />;
+  const isStale = !displayTime || now - new Date(displayTime).getTime() > 600000;
 
   const getAgo = (): string => {
     if (!displayTime) return t("noData");
-    const diff = Date.now() - new Date(displayTime).getTime();
+    const diff = now - new Date(displayTime).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return t("justNow");
     if (mins < 60) return t("minsAgo", { mins });

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Support – BorderPulse",
-  description: "Get help with BorderPulse, the real-time US-Mexico border wait time app.",
+  title: "Support – CronoBorder",
+  description: "Get help with CronoBorder (formerly BorderPulse), the real-time US-Mexico border wait time app.",
 };
 
 export default function SupportPage() {
@@ -21,15 +21,16 @@ export default function SupportPage() {
       }}
     >
       <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 4, color: "#f1f5f9" }}>
-        BorderPulse Support
+        CronoBorder Support
       </h1>
       <p style={{ fontSize: 13, color: "#64748b", marginBottom: 40 }}>
         Real-time US–Mexico border crossing wait times
       </p>
 
       <p>
-        BorderPulse shows live wait times for US–Mexico land border crossings, pulled straight from
-        CBP&apos;s public data. No account needed — just open and check.
+        CronoBorder (formerly BorderPulse) shows live wait times for US–Mexico land border
+        crossings, pulled straight from CBP&apos;s public data. No account needed — just open and
+        check.
       </p>
 
       <h2 style={h2}>Frequently asked questions</h2>
@@ -37,7 +38,7 @@ export default function SupportPage() {
       <h3 style={h3}>How current is the wait-time data?</h3>
       <p>
         Data comes from the U.S. Customs and Border Protection (CBP) public API, which updates
-        approximately every 15–30 minutes. BorderPulse refreshes automatically when you open the
+        approximately every 15–30 minutes. CronoBorder refreshes automatically when you open the
         app or pull to refresh.
       </p>
 
@@ -65,8 +66,10 @@ export default function SupportPage() {
 
       <h3 style={h3}>What does the app do with my data?</h3>
       <p>
-        Very little. No account, no sign-in, no location access. We collect only anonymous crash
-        reports (Sentry) and anonymous usage analytics (PostHog). See our{" "}
+        Very little. No account and no sign-in. We collect only anonymous crash reports (Sentry)
+        and anonymous usage analytics (PostHog). Your location is used only on your device when you
+        tap Near me, and a wait alert keeps your device&apos;s notification address only until the
+        alert ends. See our{" "}
         <a href="/privacy" style={link}>
           Privacy Policy
         </a>{" "}
@@ -75,7 +78,7 @@ export default function SupportPage() {
 
       <h3 style={h3}>A crossing I need isn&apos;t listed</h3>
       <p>
-        BorderPulse shows all crossings available in CBP&apos;s public dataset. If a crossing is
+        CronoBorder shows all crossings available in CBP&apos;s public dataset. If a crossing is
         missing, it may not yet be included in CBP&apos;s feed. Email us and we&apos;ll investigate.
       </p>
 
@@ -90,7 +93,7 @@ export default function SupportPage() {
 
       <h2 style={h2}>Open source</h2>
       <p>
-        BorderPulse is open source.{" "}
+        CronoBorder is open source.{" "}
         <a href="https://github.com/LMBraca/BorderPulse" style={link}>
           View the project on GitHub
         </a>
@@ -99,7 +102,7 @@ export default function SupportPage() {
 
       <h2 style={h2}>Support the project</h2>
       <p>
-        BorderPulse is free with no ads. If you find it useful, you can{" "}
+        CronoBorder is free with no ads. If you find it useful, you can{" "}
         <a href="https://buymeacoffee.com/lmbraca" style={link}>
           buy me a coffee
         </a>
@@ -107,7 +110,7 @@ export default function SupportPage() {
       </p>
 
       <p style={{ marginTop: 60, fontSize: 12, color: "#334155" }}>
-        © 2026 BorderPulse &nbsp;|&nbsp;{" "}
+        © 2026 CronoBorder &nbsp;|&nbsp;{" "}
         <a href="/privacy" style={{ color: "#475569", textDecoration: "none" }}>
           Privacy Policy
         </a>
