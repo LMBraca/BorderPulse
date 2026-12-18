@@ -1,0 +1,393 @@
+"use client";
+
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import CrossingCard from "@/components/CrossingCard";
+import AreaChips from "@/components/AreaChips";
+import CrossingTable from "@/components/CrossingTable";
+import { getHomeView, setHomeView, type HomeView } from "@/lib/preferences";
+import { areasWestToEast } from "@/lib/areas";
+import { formatDistance, sortByDistance, type LatLon } from "@/lib/geo";
+import { getCrossings } from "@/lib/api";
+import { getFavorites } from "@/lib/favorites";
+import type { CrossingSummary } from "@/lib/types";
+import { useNow } from "@/lib/useNow";
+import { Link } from "@/i18n/navigation";
+import { Search, RefreshCw, AlertTriangle, LocateFixed, LayoutGrid, Rows3 } from "lucide-react";
+
+/** Home list. The server passes the crossings it rendered with, so the first paint (and search engines) get real data. */
+export default function HomeClient({ initialCrossings }: { initialCrossings: CrossingSummary[] | null }) {
+  const t = useTranslations("home");
+  const ta = useTranslations("areas");
+  const now = useNow();
+  const tc = useTranslations("common");
+  const locale = useLocale();
+
+  const [crossings, setCrossings] = useState<CrossingSummary[]>(initialCrossings ?? []);
+  const [loading, setLoading] = useState(!initialCrossings);
+  const [error, setError] = useState(false);
+  const [search, setSearch] = useState("");
+  const [favIds, setFavIds] = useState<number[]>([]);
+  const [lastFetch, setLastFetch] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [area, setArea] = useState<string | null>(null);
+  const [view, setView] = useState<HomeView>("cards");
+  useEffect(() => setView(getHomeView()), []);
+  const chooseView = (v: HomeView) => {
+    setView(v);
+    setHomeView(v);
+  };
+
+  // ?area=<slug> makes a filtered view shareable
+  useEffect(() => {
+    setArea(new URLSearchParams(window.location.search).get("area"));
+  }, []);
+  const selectArea = (next: string | null) => {
+    setArea(next);
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set("area", next);
+    else url.searchParams.delete("area");
+    window.history.replaceState(null, "", url);
+  };
+  const areas = useMemo(() => areasWestToEast(crossings), [crossings]);
+
+  // "Near me": sort by distance from the browser's location
+  const [here, setHere] = useState<LatLon | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState<"denied" | "unavailable" | null>(null);
+  const toggleNearMe = () => {
+    if (here) {
+      setHere(null);
+      return;
+    }
+    if (!("geolocation" in navigator)) {
+      setLocError("unavailable");
+      return;
+    }
+    setLocating(true);
+    setLocError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setHere({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+        setLocating(false);
+      },
+      (err) => {
+        setLocError(err.code === err.PERMISSION_DENIED ? "denied" : "unavailable");
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+    );
+  };
+
+  const fetchData = useCallback(async () => {
+    try {
+      const data = await getCrossings();
+      setCrossings(data);
+      setLastFetch(new Date().toISOString());
+      setError(false);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // A failed refresh keeps the crossings already on screen; the error only replaces an empty list.
+  const failed = error && crossings.length === 0;
+
+  // Find the most recent CBP data timestamp across all crossings
+  const dataLastUpdated = crossings.reduce<string | null>((latest, c) => {
+    if (c.lastUpdated && (!latest || c.lastUpdated > latest)) return c.lastUpdated;
+    return latest;
+  }, null);
+
+  const CBP_STALE_THRESHOLD = 30 * 60 * 1000; // 30 minutes
+  const dataAge = dataLastUpdated && now !== null ? now - new Date(dataLastUpdated).getTime() : null;
+  const isCbpStale = now !== null && crossings.length > 0 && (dataAge === null || dataAge > CBP_STALE_THRESHOLD);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await fetchData();
+    setRefreshing(false);
+  };
+
+  useEffect(() => {
+    fetchData();
+    setFavIds(getFavorites());
+    const interval = setInterval(fetchData, 60000);
+    return () => clearInterval(interval);
+  }, [fetchData]);
+
+  const refreshFavs = () => setFavIds(getFavorites());
+
+  const filtered = crossings.filter((c) => {
+    if (area && c.area !== area) return false;
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      c.name.toLowerCase().includes(q) ||
+      c.cityUs.toLowerCase().includes(q) ||
+      c.cityMx.toLowerCase().includes(q) ||
+      c.stateUs.toLowerCase().includes(q)
+    );
+  });
+
+  const nearest = here ? sortByDistance(filtered, here) : null;
+  const favorites = filtered.filter((c) => favIds.includes(c.id));
+  const others = filtered.filter((c) => !favIds.includes(c.id));
+
+  const grouped = others.reduce<Record<string, CrossingSummary[]>>((acc, c) => {
+    const key = (c.stateUs || "Other").toUpperCase();
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(c);
+    return acc;
+  }, {});
+
+  const stateOrder = ["CA", "AZ", "NM", "TX"];
+  const sortedStates = Object.keys(grouped).sort((a, b) => {
+    const aIdx = stateOrder.indexOf(a);
+    const bIdx = stateOrder.indexOf(b);
+    const aRank = aIdx === -1 ? 99 : aIdx;
+    const bRank = bIdx === -1 ? 99 : bIdx;
+    return aRank - bRank;
+  });
+
+  return (
+    <div className="flex flex-col min-h-dvh pb-[110px] lg:pb-10">
+      <header
+        className="sticky top-0 z-40 border-b border-subtle"
+        style={{ background: "rgba(6,14,26,0.96)", backdropFilter: "blur(16px)", padding: "14px 16px 12px" }}
+      >
+        <div className="max-w-[1200px] mx-auto lg:px-7">
+          <div className="flex items-center gap-2 lg:gap-3 mb-2.5">
+            {/* Mobile: logo + wordmark */}
+            <div className="lg:hidden flex items-center gap-2 min-w-0">
+              <Image src="/brand/logo-light.png" alt="" width={28} height={28} priority className="shrink-0" />
+              <h1 className="font-display font-bold text-[18px] text-[#F1F5F9] whitespace-nowrap" style={{ letterSpacing: -0.5 }}>
+                {tc("appName")}
+              </h1>
+            </div>
+            {/* Desktop: section heading */}
+            <h1 className="hidden lg:block font-display font-bold text-[17px] text-[#F1F5F9] flex-1" style={{ letterSpacing: -0.3 }}>
+              {t("allCrossings")}
+            </h1>
+            <div
+              className="flex items-center ml-auto shrink-0"
+              role="group"
+              style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, padding: 2 }}
+            >
+              {([["cards", LayoutGrid, t("viewCards")], ["table", Rows3, t("viewTable")]] as const).map(([v, Icon, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => chooseView(v)}
+                  aria-pressed={view === v}
+                  aria-label={label}
+                  title={label}
+                  data-view={v}
+                  style={{
+                    padding: "3px 6px",
+                    borderRadius: 6,
+                    background: view === v ? "rgba(255,255,255,0.10)" : "transparent",
+                    color: view === v ? "#F1F5F9" : "#475569",
+                  }}
+                >
+                  <Icon size={13} />
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={toggleNearMe}
+              disabled={locating}
+              aria-pressed={!!here}
+              data-testid="near-me"
+              aria-label={t("nearMe")}
+              title={t("nearMe")}
+              className="flex items-center gap-1 text-[11px] rounded-lg disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+              style={{
+                background: here ? "rgba(96,165,250,0.14)" : "rgba(255,255,255,0.05)",
+                border: `1px solid ${here ? "rgba(96,165,250,0.35)" : "rgba(255,255,255,0.07)"}`,
+                color: here ? "#93C5FD" : "#475569",
+                padding: "5px 10px",
+                borderRadius: 8,
+              }}
+            >
+              <LocateFixed size={12} className={locating ? "animate-pulse" : ""} />
+              {/* Icon only on the narrowest phones, where the label would push the header off screen */}
+              <span className="hidden min-[390px]:inline">{t("nearMe")}</span>
+            </button>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              aria-label={tc("refresh")}
+              title={tc("refresh")}
+              className="flex items-center gap-1 text-[11px] text-[#475569] rounded-lg disabled:opacity-50 transition-colors"
+              style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.07)", padding: "5px 10px", borderRadius: 8 }}
+            >
+              <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} />
+              <span className="hidden sm:inline">{tc("refresh")}</span>
+            </button>
+          </div>
+
+          <div className="relative lg:max-w-[320px]">
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "#334155" }} />
+            <input
+              type="text"
+              placeholder={t("searchPlaceholder")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full text-[13px] text-[#94A3B8] placeholder:text-[#334155] focus:outline-none"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(255,255,255,0.07)",
+                borderRadius: 10,
+                padding: "8px 30px 8px 32px",
+              }}
+            />
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px]"
+                style={{ color: "#334155", background: "none", border: "none", cursor: "pointer" }}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <div className="mt-2.5">
+            <AreaChips areas={areas} selected={area} onSelect={selectArea} />
+          </div>
+        </div>
+      </header>
+
+      {isCbpStale && (
+        <div className="bg-yellow-400/10 border-b border-yellow-400/20 px-4 lg:px-8 py-2.5">
+          <div className="max-w-5xl mx-auto flex items-center gap-2">
+            <AlertTriangle size={14} className="text-yellow-400 shrink-0" />
+            <p className="text-xs text-yellow-400/90">
+              {dataAge !== null
+                ? tc("cbpStale", {
+                    time: dataAge >= 86400000
+                      ? tc("daysAgo", { days: Math.floor(dataAge / 86400000), hrs: Math.floor((dataAge % 86400000) / 3600000) })
+                      : dataAge >= 3600000
+                        ? tc("hoursAgo", { hrs: Math.floor(dataAge / 3600000) })
+                        : tc("minsAgo", { mins: Math.floor(dataAge / 60000) })
+                  })
+                : tc("cbpNoData")}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1 px-4 lg:px-7">
+        <div className="max-w-[1200px] mx-auto">
+          {loading && (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mt-4">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="skeleton h-[88px] rounded-card" />
+              ))}
+            </div>
+          )}
+
+          {failed && (
+            <div className="mt-12 text-center">
+              <p className="text-[#475569] text-sm">{t("loadError")}</p>
+              <button
+                onClick={fetchData}
+                className="mt-3 px-4 py-2 text-[#94A3B8] text-sm font-medium transition-colors"
+                style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8 }}
+              >
+                {tc("retry")}
+              </button>
+            </div>
+          )}
+
+          {(locating || locError) && (
+            <p className="mt-3 text-[12px] text-[#64748B]" role="status">
+              {locating ? t("locating") : locError === "denied" ? t("locationDenied") : t("locationUnavailable")}
+            </p>
+          )}
+
+          {!loading && !failed && view === "table" && filtered.length > 0 && (
+            <CrossingTable
+              rows={
+                nearest
+                  ? nearest.map(({ item, km }) => ({ crossing: item, distance: formatDistance(km, locale) }))
+                  : [...favorites, ...sortedStates.flatMap((s) => grouped[s])].map((c) => ({ crossing: c }))
+              }
+            />
+          )}
+
+          {!loading && !failed && view === "cards" && nearest && (
+            <section className="mt-4 mb-[18px]">
+              <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+                {t("nearest")}
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+                {nearest.map(({ item, km }) => (
+                  <CrossingCard key={item.id} crossing={item} onFavToggle={refreshFavs} distance={formatDistance(km, locale)} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {!loading && !failed && view === "cards" && !nearest && (
+            <>
+              {favorites.length > 0 && (
+                <section className="mt-4 mb-[18px]">
+                  <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+                    ★ {t("favorites")}
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+                    {favorites.map((c) => (
+                      <CrossingCard key={c.id} crossing={c} onFavToggle={refreshFavs} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {sortedStates.map((state) => (
+                <section key={state} className="mb-[18px]">
+                  <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+                    {t(`states.${state}`) || state}
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+                    {grouped[state].map((c) => (
+                      <CrossingCard key={c.id} crossing={c} onFavToggle={refreshFavs} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+
+            </>
+          )}
+
+          {!loading && !failed && filtered.length === 0 && search && (
+            <div className="mt-16 text-center">
+              <p className="text-[#334155] text-sm">{t("noResults", { query: search })}</p>
+            </div>
+          )}
+
+          {crossings.length > 0 && (
+            <nav className="mt-8 mb-4" aria-labelledby="by-city" data-testid="by-city">
+              <p id="by-city" className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+                {t("byCity")}
+              </p>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+                {areas.map((slug) => (
+                  <li key={slug}>
+                    <Link href={`/city/${slug}`} className="text-[12px] text-[#64748B] hover:text-[#94A3B8] hover:underline">
+                      {ta(slug)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

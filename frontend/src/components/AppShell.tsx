@@ -1,7 +1,10 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/navigation";
+import { useTrackInAppNavigation } from "@/lib/navHistory";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { SITE_NAME } from "@/lib/site";
 import { Home, Map, Heart, Settings, Github, Coffee } from "lucide-react";
 
 const NAV_KEYS = [
@@ -39,6 +42,7 @@ function NavLink({
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  useTrackInAppNavigation(pathname);
   const t = useTranslations("nav");
 
   const isActive = (href: string) =>
@@ -49,13 +53,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar — 220px fixed */}
       <aside className="hidden lg:flex flex-col w-[220px] shrink-0 border-r border-subtle bg-navy-950 fixed top-0 left-0 h-dvh z-50">
         <div className="px-4 pt-5 pb-6">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="animate-live-pulse w-1.5 h-1.5 rounded-full bg-status-green shrink-0" />
+          <Link href="/" className="flex items-center gap-2.5">
+            <Image src="/brand/logo-light.png" alt="" width={28} height={28} priority className="shrink-0" />
             <span className="font-display font-bold text-[18px] text-white tracking-tight">
-              BorderPulse
+              {SITE_NAME}
             </span>
           </Link>
-          <p className="text-[10px] text-[#334155] mt-1 pl-[22px]">
+          <p className="text-[10px] text-[#334155] mt-1 pl-[38px]">
             {t("home") === "Inicio" ? "Tiempos de espera en la frontera" : "Live border wait times"}
           </p>
         </div>

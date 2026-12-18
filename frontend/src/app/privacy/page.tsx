@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy – BorderPulse",
-  description: "Privacy policy for the BorderPulse iOS & Android app.",
+  title: "Privacy Policy – CronoBorder",
+  description: "Privacy policy for the CronoBorder iOS & Android app and cronoborder.com.",
 };
 
 export default function PrivacyPage() {
@@ -24,14 +24,14 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p style={{ fontSize: 13, color: "#64748b", marginBottom: 40 }}>
-        Effective date: April 15, 2026 &nbsp;|&nbsp; App: BorderPulse (iOS &amp; Android) &nbsp;|&nbsp;{" "}
+        Effective date: December 18, 2026 &nbsp;|&nbsp; App: CronoBorder (iOS &amp; Android, formerly BorderPulse) &nbsp;|&nbsp;{" "}
         <a href="mailto:lmbdv50@gmail.com" style={{ color: "#3b82f6" }}>
           lmbdv50@gmail.com
         </a>
       </p>
 
       <p>
-        BorderPulse is a mobile client for a public border wait-time API. The app has no user
+        CronoBorder is a mobile client for a public border wait-time API. The app has no user
         accounts, does not ask you to sign in, and does not collect anything you type. This policy
         describes the limited technical data we process so we can keep the app working.
       </p>
@@ -81,13 +81,31 @@ export default function PrivacyPage() {
         The app fetches border wait-time data from our backend at{" "}
         <code style={code}>borderpulse-production.up.railway.app</code>. Standard server access
         logs (IP address, timestamp, requested endpoint) are retained for up to 14 days for abuse
-        prevention and then deleted. The backend stores no per-user data.
+        prevention and then deleted. Apart from wait alerts (below), the backend stores no per-user
+        data.
+      </p>
+
+      <h3 style={h3}>4. Wait alerts (optional)</h3>
+      <p>
+        If you set a wait alert in the app or on cronoborder.com, our backend stores the push
+        address your phone or browser gives us for notifications (an Expo push token or a Web Push
+        subscription), together with the crossing, lane, the wait time you chose, your language, and
+        when the alert was last sent. It is not linked to your name or any account. A one-time alert
+        is deleted once it is sent, or after 24 hours if it never is; a repeating alert is deleted
+        after 30 days. Removing an alert deletes it right away.
+      </p>
+
+      <h3 style={h3}>5. Location (optional)</h3>
+      <p>
+        If you tap <strong>Near me</strong>, the app asks for your location once to sort crossings
+        by distance. Your position stays on your device: it is not sent to our servers or to
+        analytics, and it is not stored.
       </p>
 
       <h2 style={h2}>What we do NOT collect</h2>
       <ul style={ul}>
         <li>Your name, email, phone number, or any account credentials (we have no accounts)</li>
-        <li>Your precise or approximate geolocation — the app never requests location permission</li>
+        <li>Your location — it is used only on your device, when you tap Near me</li>
         <li>Your photos, contacts, calendar, microphone, or camera</li>
         <li>Any advertising identifier (IDFA / GAID)</li>
         <li>Health, financial, or payment information</li>
@@ -120,6 +138,11 @@ export default function PrivacyPage() {
         <li>
           <strong>Railway</strong> (Railway Corp.) — hosts the backend API that the app calls.
         </li>
+        <li>
+          <strong>Expo</strong> (650 Industries, Inc.), <strong>Apple</strong> and{" "}
+          <strong>Google</strong> — deliver wait-alert notifications to phones. On the website,
+          your browser&apos;s own push service delivers them.
+        </li>
       </ul>
       <p>These are &quot;sub-processors&quot; acting on our behalf. No other third parties receive data from the app.</p>
 
@@ -128,13 +151,17 @@ export default function PrivacyPage() {
         <li>Sentry crash reports: 90 days, then deleted automatically</li>
         <li>PostHog analytics events: 12 months, then deleted automatically</li>
         <li>Backend access logs: 14 days</li>
+        <li>
+          Wait alerts: deleted when a one-time alert is sent, after 24 hours (one-time) or 30 days
+          (repeating), or as soon as you remove them
+        </li>
       </ul>
 
       <h2 style={h2}>Your choices</h2>
       <p>
         Because there is no account, there is nothing to log into or delete server-side that
-        identifies you. To stop all analytics and crash reporting from your device, uninstall the
-        app.
+        identifies you. To delete a wait alert, remove it under Settings → Alerts. To stop all
+        analytics and crash reporting from your device, uninstall the app.
       </p>
       <p>
         If you believe a specific anonymous ID is yours and want it deleted from our analytics,
@@ -147,7 +174,7 @@ export default function PrivacyPage() {
 
       <h2 style={h2}>Children</h2>
       <p>
-        BorderPulse is not directed to children under 13. We do not knowingly collect data from
+        CronoBorder is not directed to children under 13. We do not knowingly collect data from
         children. If you believe a child has used the app and want associated anonymous analytics
         removed, contact us.
       </p>
@@ -170,7 +197,7 @@ export default function PrivacyPage() {
       </p>
 
       <p style={{ marginTop: 60, fontSize: 12, color: "#334155" }}>
-        © 2026 BorderPulse
+        © 2026 CronoBorder
       </p>
     </main>
   );

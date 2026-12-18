@@ -108,6 +108,28 @@ async def get_cached_predictions(port_id: int, lane_type_id: int, date: str) -> 
     return None
 
 
+# --- Generic JSON cache (aggregates that change slowly) ---
+
+
+async def cache_json(key: str, data, ttl: int):
+    try:
+        r = await get_redis()
+        await r.set(key, json.dumps(data, default=str), ex=ttl)
+    except Exception as e:
+        logger.warning("redis_json_write_failed", key=key, error=str(e))
+
+
+async def get_cached_json(key: str):
+    try:
+        r = await get_redis()
+        raw = await r.get(key)
+        if raw:
+            return json.loads(raw)
+    except Exception as e:
+        logger.warning("redis_json_read_failed", key=key, error=str(e))
+    return None
+
+
 # --- Ingestion Status ---
 
 INGESTION_STATUS_KEY = "ingestion:last_success"

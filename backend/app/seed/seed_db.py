@@ -42,7 +42,7 @@ async def seed():
                 changed = False
                 for field in ("name_en", "name_es", "city_us", "city_mx",
                               "state_us", "state_mx", "latitude", "longitude",
-                              "crossing_type", "timezone"):
+                              "crossing_type", "timezone", "area"):
                     if getattr(existing, field) != port.get(field):
                         setattr(existing, field, port[field])
                         changed = True

@@ -10,11 +10,14 @@
 #   - Local DB up:          docker compose up -d db
 #
 # Usage:
-#   ./scripts/snapshot_prod_to_local.sh
+#   BP_PROD_DATABASE_URL='postgresql://...' ./scripts/snapshot_prod_to_local.sh
+#
+#   Get the URL from Railway: Postgres service → Variables → DATABASE_PUBLIC_URL.
+#   Never hard-code it here: this repo is public.
 
 set -euo pipefail
 
-PROD_URL="${PROD_URL:-postgresql://postgres:qtffTcqrWMTecFWbtnOjGdRzTlLzknam@yamabiko.proxy.rlwy.net:42856/railway}"
+PROD_URL="${BP_PROD_DATABASE_URL:?Set BP_PROD_DATABASE_URL to the Railway DATABASE_PUBLIC_URL}"
 LOCAL_URL="${LOCAL_URL:-postgresql://borderpulse:borderpulse@localhost:5432/borderpulse}"
 DUMP_FILE="$(mktemp -t borderpulse_snapshot.XXXXXX.sql)"
 trap 'rm -f "$DUMP_FILE"' EXIT

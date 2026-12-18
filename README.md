@@ -1,4 +1,6 @@
-# BorderPulse
+# CronoBorder
+
+> Formerly BorderPulse. Code identifiers that users never see (the repo, database name, `BP_` settings, storage keys, app bundle IDs and the Railway host) keep the old name on purpose, so existing installs and deployments keep working.
 
 Real-time US-Mexico border crossing wait times, historical patterns, and predictions. Built for people who actually cross the border — commuters, families, truckers.
 
@@ -58,6 +60,8 @@ Redis caches live wait times so the API responds fast. The app works without it 
 
 The backend polls CBP every 5 minutes, normalizes the data, deduplicates it, and stores observations in a TimescaleDB hypertable. The API serves live wait times from Redis, and the frontend auto-refreshes every 60 seconds.
 
+A nightly job (09:30 UTC) deletes observations older than 120 days, so the database stays under Railway's 500 MB free-tier volume. Nothing reads data older than the 90-day prediction window. Change `RETENTION_DAYS` in `app/services/retention.py` to keep more.
+
 Predictions are kernel-smoothed weighted medians over the last 90 days of observations. Each historical sample contributes weight ≈ `recency × hour_kernel × dow_kernel × holiday_match`:
 
 - **Recency**: exponential decay with a 21-day half-life, so recent patterns dominate.
@@ -66,6 +70,28 @@ Predictions are kernel-smoothed weighted medians over the last 90 days of observ
 - **Holiday match**: predictions for non-holidays downweight observations from holidays (and vice versa). Major US/MX holidays and Semana Santa are detected automatically; the response includes an `isHoliday` flag.
 
 Confidence is set by the Kish effective sample size and the IQR-to-prediction ratio. For "today", the next 3 hours are nowcast-blended with the current live wait — if the border is running 30 min above baseline right now, the next hour gets +27, two hours out +20, decaying back to baseline.
+
+### Wait alerts (push notifications)
+
+People can ask to be notified when a crossing's lane drops to a chosen wait (15–60 min), once or repeating for 30 days. After each ingestion run the backend checks every alert against the new waits and sends:
+
+- **Mobile app:** Expo push. Nothing to configure on the server. The store builds need push credentials in EAS: an APNs key for iOS and FCM V1 credentials for Android (`eas credentials`).
+- **Website:** Web Push. Off until you set three Railway variables, generated once with `python scripts/generate_vapid_keys.py`:
+  - `BP_VAPID_PUBLIC_KEY`
+  - `BP_VAPID_PRIVATE_KEY` (secret)
+  - `BP_VAPID_SUBJECT` (`mailto:` address or site URL)
+
+  Don't rotate the keys casually: existing browser subscriptions stop working.
+
+There are no accounts: a device's push token (or browser push endpoint) is what owns its alerts. Each device can have up to 10. One-time alerts expire after 24 hours, and dead tokens are removed automatically.
+
+### Search pages and widget (web)
+
+- Crossing pages and city pages (`/en/city/el-paso-juarez`) are rendered on the server with live data, titles and English/Spanish alternates.
+- `sitemap.xml` and `robots.txt` are generated.
+- The public site is `https://cronoborder.com` (canonical URLs, sitemap, widget links). Set `NEXT_PUBLIC_SITE_URL` only to override it, e.g. for a staging copy.
+- The API's `BP_CORS_ORIGINS` must list every site origin that calls it from the browser (`https://cronoborder.com,https://www.cronoborder.com,https://border-pulse.vercel.app`).
+- `/widget` lets other sites embed a crossing's live waits with one iframe (`/embed/<id>?lang=es&theme=light`).
 
 ---
 

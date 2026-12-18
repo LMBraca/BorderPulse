@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "BorderPulse",
+    "appName": "CronoBorder",
     "tagline": "Live border wait times",
     "refresh": "Refresh",
     "retry": "Retry",
@@ -16,7 +16,9 @@
     "perDay": "/day",
     "cbpStale": "CBP data hasn't updated in {time}. Showing last known wait times.",
     "daysAgo": "{days}d {hrs}h",
-    "cbpNoData": "No data available from CBP. Wait times may be unavailable."
+    "cbpNoData": "No data available from CBP. Wait times may be unavailable.",
+    "openNow": "Open now",
+    "closedNow": "Closed now"
   },
   "nav": {
     "home": "Home",
@@ -37,14 +39,28 @@
       "AZ": "Arizona",
       "NM": "New Mexico",
       "TX": "Texas"
-    }
+    },
+    "allAreas": "All areas",
+    "nearMe": "Near me",
+    "nearest": "Nearest to you",
+    "locating": "Finding your location…",
+    "locationDenied": "Location permission was denied. Allow it in your browser or device settings to sort by distance.",
+    "locationUnavailable": "Couldn't get your location.",
+    "viewCards": "Cards",
+    "viewTable": "Table",
+    "byCity": "Wait times by city"
   },
   "crossing": {
     "notFound": "Crossing not found",
     "goBack": "Go back",
     "weather": "Weather",
     "lanesOpen": "{count} {count, plural, one {lane} other {lanes}} open",
-    "lanesOfMax": "{open} of {max} lanes open"
+    "lanesOfMax": "{open} of {max} lanes open",
+    "hours": "Hours",
+    "cbpNotice": "CBP notice",
+    "exchangeRate": "Exchange rate",
+    "moreInArea": "More crossings in {area}",
+    "embedLink": "Add to your website"
   },
   "lanes": {
     "standard_vehicle": "Standard",
@@ -166,10 +182,129 @@
     "languageDesc": "App language and URL prefix",
     "about": "About",
     "aboutText1": "Real-time US-Mexico border wait times and predictions. Data from the CBP Border Wait Times API, updated roughly every 15 minutes.",
-    "aboutText2": "Predictions based on historical day-of-week and hour-of-day patterns. They improve as data accumulates."
+    "aboutText2": "Predictions based on historical day-of-week and hour-of-day patterns. They improve as data accumulates.",
+    "widgetLink": "Add wait times to your website"
   },
   "metadata": {
-    "title": "BorderPulse — Live Border Wait Times",
+    "title": "CronoBorder — Live Border Wait Times",
     "description": "Real-time US-Mexico border crossing wait times, predictions, and best-time suggestions."
+  },
+  "areas": {
+    "san-diego-tijuana": "San Diego – Tijuana",
+    "calexico-mexicali": "Calexico – Mexicali",
+    "yuma-san-luis": "Yuma – San Luis",
+    "lukeville-sonoyta": "Lukeville – Sonoyta",
+    "nogales": "Nogales",
+    "douglas-agua-prieta": "Douglas – Agua Prieta",
+    "columbus-palomas": "Columbus – Palomas",
+    "el-paso-juarez": "El Paso – Juárez",
+    "presidio-ojinaga": "Presidio – Ojinaga",
+    "del-rio-acuna": "Del Rio – Acuña",
+    "eagle-pass-piedras-negras": "Eagle Pass – Piedras Negras",
+    "laredo-nuevo-laredo": "Laredo – Nuevo Laredo",
+    "mcallen-reynosa": "McAllen – Reynosa",
+    "rio-grande-city-roma": "Rio Grande City – Roma",
+    "brownsville-matamoros": "Brownsville – Matamoros"
+  },
+  "weekly": {
+    "title": "Typical week",
+    "subtitle": "Median {lane} wait by hour over the last {weeks} weeks, in local time. A past pattern, not a forecast.",
+    "lightest": "Lightest hour, 6 AM – 10 PM",
+    "notEnough": "Not enough history yet for this lane. The grid fills in after about a week of data.",
+    "shorter": "Shorter",
+    "longer": "Longer",
+    "noData": "No data",
+    "minutes": "min",
+    "cell": "{day} {hour}: about {mins} min",
+    "cellNoData": "{day} {hour}: not enough data",
+    "today": "Today",
+    "gridLabel": "Typical wait by weekday and hour",
+    "days": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    }
+  },
+  "laneCompare": {
+    "title": "Fast lanes vs. regular lanes",
+    "pair": "{fast} vs. {base}",
+    "saves": "Typically saves {mins} min",
+    "noSaving": "Typically no faster",
+    "slower": "Slower than {base} {pct}% of the time",
+    "neverSlower": "Not slower than {base} once in {days} days",
+    "nowFaster": "Right now: {mins} min faster",
+    "nowSlower": "Right now: {mins} min slower than {base}",
+    "nowSame": "Right now: about the same",
+    "footnote": "Compared at the same moments over the last {days} days."
+  },
+  "table": {
+    "crossing": "Crossing",
+    "distance": "Distance",
+    "updated": "Updated",
+    "sortBy": "Sort by {lane} wait"
+  },
+  "alerts": {
+    "title": "Wait alert",
+    "prompt": "Notify me when {lane} is at or under",
+    "minutes": "{n} min",
+    "repeat": "Repeat",
+    "repeatOn": "Every time it drops, for 30 days",
+    "repeatOff": "Once, within the next 24 hours",
+    "alreadyUnder": "It's {wait} min right now, so you'll get a notification at the next update.",
+    "set": "Set alert",
+    "update": "Update alert",
+    "saving": "Saving…",
+    "saved": "Alert set. We'll send you a notification.",
+    "active": "On: {lane} at or under {n} min",
+    "activeOnce": "once",
+    "activeRepeat": "repeats",
+    "remove": "Remove",
+    "error": "Couldn't save the alert. Check your connection and try again.",
+    "limit": "You already have {max} alerts. Remove one first.",
+    "settingsGroup": "Alerts",
+    "settingsTitle": "Wait alerts",
+    "settingsDesc": "Alerts set in this browser",
+    "iosInstall": "On iPhone, add CronoBorder to your Home Screen first (Share, then Add to Home Screen) and set the alert from there. Or get the CronoBorder app.",
+    "unsupportedBrowser": "This browser can't show notifications. Try Chrome, Edge or Firefox, or get the CronoBorder app.",
+    "deniedBrowser": "Notifications are blocked for this site. Allow them in your browser's site settings, then try again.",
+    "noneBrowser": "No alerts yet. Open a crossing and set one under Wait alert."
+  },
+  "seo": {
+    "crossingTitle": "{name} Border Wait Time Now | CronoBorder",
+    "crossingDescription": "Live wait times at {name}, {cityMx} to {cityUs}: car, SENTRI, Ready Lane and pedestrian lanes, updated every few minutes from CBP, plus the best times to cross.",
+    "cityTitle": "{area} Border Wait Times Now | CronoBorder",
+    "cityDescription": "Live wait times at {count, plural, one {the {area} border crossing} other {all # {area} border crossings}} ({names}), updated every few minutes from CBP.",
+    "cityHeading": "{area} border wait times",
+    "cityIntro": "Live northbound wait times for {count, plural, one {the crossing} other {all # crossings}} in the {area} area, from U.S. Customs and Border Protection. This page refreshes every minute.",
+    "otherCities": "Other border cities",
+    "notFound": "We couldn't find that page.",
+    "backHome": "See all crossings"
+  },
+  "embed": {
+    "title": "{name} wait times · CronoBorder",
+    "unavailable": "Wait times are unavailable right now.",
+    "updated": "Updated {ago}",
+    "poweredBy": "CronoBorder"
+  },
+  "widget": {
+    "metaTitle": "Free Border Wait Time Widget for Your Website | CronoBorder",
+    "metaDescription": "Show live US–Mexico border wait times on your site: pick a crossing and copy one line of code. Updates every minute, in English or Spanish.",
+    "heading": "Add live wait times to your website",
+    "intro": "Free for any site: pick a crossing, copy the code and paste it into your page's HTML. The widget refreshes itself every minute.",
+    "crossing": "Crossing",
+    "language": "Language",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "code": "Embed code",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "free": "Free to use. Please keep the CronoBorder link.",
+    "preview": "Preview",
+    "iframeTitle": "{name} border wait times"
   }
 }

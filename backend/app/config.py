@@ -21,6 +21,17 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     cors_origins: str = "http://localhost:3000"
 
+    # Wait alerts (push notifications)
+    expo_push_url: str = "https://exp.host/--/api/v2/push/send"
+    # Web Push (VAPID). Web alerts are off unless all three are set; generate with scripts/generate_vapid_keys.py
+    vapid_public_key: str = ""    # base64url, uncompressed P-256 point (given to browsers)
+    vapid_private_key: str = ""   # base64url raw private key (secret)
+    vapid_subject: str = ""       # "mailto:you@example.com" or your site's https URL
+
+    @property
+    def web_push_enabled(self) -> bool:
+        return bool(self.vapid_public_key and self.vapid_private_key and self.vapid_subject)
+
     model_config = {"env_prefix": "BP_", "env_file": ".env", "extra": "ignore"}
 
 

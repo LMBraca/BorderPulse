@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, Numeric, DateTime, func
+from sqlalchemy import Column, Integer, String, Boolean, Numeric, DateTime, Text, func
 from app.database import Base
 
 
@@ -19,6 +19,13 @@ class PortOfEntry(Base):
     is_active = Column(Boolean, default=True)
     timezone = Column(String(50), nullable=False, default="America/Tijuana")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    area = Column(String(50), nullable=True)  # metro-area slug from the seed, e.g. "el-paso-juarez"
+
+    # Refreshed from CBP's feed on every ingestion (see ingestion.update_port_status)
+    hours = Column(String(100), nullable=True)            # e.g. "24 hrs/day", "6 am-10 pm"
+    port_status = Column(String(30), nullable=True)       # e.g. "Open", "Closed"
+    construction_notice = Column(Text, nullable=True)
+    status_updated_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class LaneType(Base):

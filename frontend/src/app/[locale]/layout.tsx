@@ -4,6 +4,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import AppShell from "@/components/AppShell";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -13,13 +14,14 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
   return {
+    metadataBase: new URL(SITE_URL),
     title: t("title"),
     description: t("description"),
     manifest: "/manifest.json",
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent" as const,
-      title: "BorderPulse",
+      title: SITE_NAME,
     },
     itunes: {
       appId: "6762310342",

@@ -80,11 +80,11 @@ export async function POST(request: NextRequest) {
 
   const resend = new Resend(apiKey);
   const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
-  const subject = `[BorderPulse] ${typeLabel}: ${message.slice(0, 50)}${message.length > 50 ? "..." : ""}`;
+  const subject = `[CronoBorder] ${typeLabel}: ${message.slice(0, 50)}${message.length > 50 ? "..." : ""}`;
 
   try {
     await resend.emails.send({
-      from: "BorderPulse <onboarding@resend.dev>",
+      from: "CronoBorder <onboarding@resend.dev>",
       to: feedbackEmail,
       subject,
       text: `Type: ${typeLabel}\nIP: ${ip}\n\n${message.trim()}`,

@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { useRouter, usePathname } from "@/i18n/navigation";
+import { Link, useRouter, usePathname } from "@/i18n/navigation";
 import { Info, Globe, Github, Coffee, Car, Languages, MessageCircle, CheckCircle, Thermometer } from "lucide-react";
 import { BORDER_TIMEZONES, getUserTimezone, setUserTimezone } from "@/lib/timezone";
+import MyAlertsList from "@/components/MyAlertsList";
 import {
   LANE_CODES,
   getPreferredLane,
@@ -155,6 +156,9 @@ export default function SettingsPage() {
             </div>
           </div>
 
+          {/* Wait alerts (only when web push is on) */}
+          <MyAlertsList groupLabelClass="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" cardStyle={groupCardStyle} />
+
           {/* Feedback group */}
           <div>
             <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
@@ -218,6 +222,11 @@ export default function SettingsPage() {
             <div style={groupCardStyle}>
               <div style={{ ...itemStyle, ...itemBorder }}>
                 <span className="text-sm text-[#94A3B8]">{t("aboutText1")}</span>
+              </div>
+              <div style={{ ...itemStyle, ...itemBorder }}>
+                <Link href="/widget" className="text-sm text-[#94A3B8] hover:text-[#F1F5F9] hover:underline" data-testid="settings-widget-link">
+                  {t("widgetLink")}
+                </Link>
               </div>
               <div style={itemStyle}>
                 <span className="text-sm text-[#94A3B8]">Version</span>

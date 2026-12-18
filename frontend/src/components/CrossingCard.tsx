@@ -12,10 +12,13 @@ import { Heart, TrendingUp, TrendingDown } from "lucide-react";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
 import { getPreferredLane } from "@/lib/preferences";
 import { useState, useEffect } from "react";
+import { useNow } from "@/lib/useNow";
 
 interface CrossingCardProps {
   crossing: CrossingSummary;
   onFavToggle?: () => void;
+  /** Already formatted, e.g. "12 mi"; shown when sorting by distance */
+  distance?: string;
 }
 
 const TREND_CONFIG = {
@@ -24,8 +27,9 @@ const TREND_CONFIG = {
   stable: { icon: null, color: "" },
 } as const;
 
-export default function CrossingCard({ crossing, onFavToggle }: CrossingCardProps) {
+export default function CrossingCard({ crossing, onFavToggle, distance }: CrossingCardProps) {
   const tc = useTranslations("common");
+  const now = useNow();
   const tl = useTranslations("lanes.short");
 
   const [fav, setFav] = useState(false);
@@ -71,7 +75,8 @@ export default function CrossingCard({ crossing, onFavToggle }: CrossingCardProp
 
   const formatAgo = (dateStr: string | null) => {
     if (!dateStr) return tc("noData");
-    const diff = Date.now() - new Date(dateStr).getTime();
+    if (now === null) return "";
+    const diff = now - new Date(dateStr).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return tc("justNow");
     if (mins < 60) return tc("minsAgo", { mins });
@@ -104,10 +109,24 @@ export default function CrossingCard({ crossing, onFavToggle }: CrossingCardProp
               {trend && trend.icon && (
                 <trend.icon size={11} style={{ color: trend.color, flexShrink: 0 }} strokeWidth={2.5} />
               )}
+              {crossing.openNow === false && (
+                <span
+                  className="text-[9.5px] font-bold uppercase shrink-0"
+                  style={{ color: "#94A3B8", background: "rgba(255,255,255,0.06)", borderRadius: 6, padding: "2px 6px", letterSpacing: 0.4 }}
+                  title={crossing.hours ?? undefined}
+                >
+                  {tc("closedNow")}
+                </span>
+              )}
             </div>
             <p className="text-[11px] text-[#475569]">
               {crossing.cityMx}, {MX_STATE_ABBR[crossing.stateMx] ?? crossing.stateMx} &rarr;{" "}
               {crossing.cityUs}, {crossing.stateUs}
+              {distance && (
+                <span className="text-[#94A3B8] font-medium" data-testid="distance">
+                  {" "}· {distance}
+                </span>
+              )}
             </p>
           </div>
 

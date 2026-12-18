@@ -10,20 +10,22 @@ Compared to the original (dow, hour) cell-median approach this version:
   - flags border holidays and downweights cross-holiday/non-holiday data,
   - blends today's live wait into the next few hours of predictions.
 
-Public surface (used by API + scheduler) is unchanged:
-  run_daily_predictions(), generate_predictions_for_date(),
-  get_predictions_for_port(), compute_confidence().
+Public surface (used by the API):
+  generate_predictions_for_date(), get_predictions_for_port(), compute_confidence().
+
+Predictions are computed on request and cached in Redis. The nightly job that
+also wrote them to the `predictions` table was removed: nothing read that table,
+it only grew, and it helped fill the 500 MB volume in Dec 2026.
 """
 from datetime import date, datetime, timezone, timedelta
 from typing import Optional
 from zoneinfo import ZoneInfo
 
 import structlog
-from sqlalchemy import and_, select, text
+from sqlalchemy import and_, select
 
 from app.database import AsyncSessionLocal
 from app.models.observation import WaitTimeObservation
-from app.models.port import LaneType, PortOfEntry
 from app.schemas.prediction import (
     BestTimeSuggestion,
     HourlyPrediction,
@@ -132,64 +134,6 @@ async def generate_predictions_for_date(
         }
         for p in preds
     ]
-
-
-async def store_predictions(predictions: list[dict]):
-    """Persist predictions to the predictions table. Extra dict keys are ignored."""
-    if not predictions:
-        return
-
-    async with AsyncSessionLocal() as session:
-        for pred in predictions:
-            stmt = text("""
-                INSERT INTO predictions (port_id, lane_type_id, prediction_date, hour,
-                    predicted_wait, confidence, p25_wait, p75_wait, sample_count, computed_at)
-                VALUES (:port_id, :lane_type_id, :prediction_date, :hour,
-                    :predicted_wait, :confidence, :p25_wait, :p75_wait, :sample_count, NOW())
-                ON CONFLICT (port_id, lane_type_id, prediction_date, hour)
-                DO UPDATE SET
-                    predicted_wait = EXCLUDED.predicted_wait,
-                    confidence = EXCLUDED.confidence,
-                    p25_wait = EXCLUDED.p25_wait,
-                    p75_wait = EXCLUDED.p75_wait,
-                    sample_count = EXCLUDED.sample_count,
-                    computed_at = NOW()
-            """)
-            await session.execute(stmt, pred)
-        await session.commit()
-
-
-async def run_daily_predictions():
-    """Nightly job: generate baseline (non-nowcasted) predictions for each port."""
-    log = logger.bind(service="prediction")
-    log.info("prediction_generation_started")
-
-    async with AsyncSessionLocal() as session:
-        ports_result = await session.execute(
-            select(PortOfEntry.id, PortOfEntry.timezone).where(
-                PortOfEntry.is_active == True  # noqa: E712
-            )
-        )
-        ports = [(row[0], row[1]) for row in ports_result.all()]
-
-        lanes = await session.execute(select(LaneType.id))
-        lane_ids = [row[0] for row in lanes.all()]
-
-    today = date.today()
-    tomorrow = today + timedelta(days=1)
-    total = 0
-
-    for port_id, port_tz in ports:
-        tz = port_tz or "America/Tijuana"
-        for lane_id in lane_ids:
-            for target_date in (today, tomorrow):
-                preds = await generate_predictions_for_date(
-                    port_id, lane_id, target_date, tz
-                )
-                await store_predictions(preds)
-                total += len(preds)
-
-    log.info("prediction_generation_complete", total_predictions=total)
 
 
 async def get_predictions_for_port(
