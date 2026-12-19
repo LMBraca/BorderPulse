@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 4, color: "#f1f5f9" }}>
         Privacy Policy
       </h1>
-      <p style={{ fontSize: 13, color: "#64748b", marginBottom: 40 }}>
+      <p style={{ fontSize: 13, color: "#8A9AB2", marginBottom: 40 }}>
         Effective date: December 18, 2026 &nbsp;|&nbsp; App: CronoBorder (iOS &amp; Android, formerly BorderPulse) &nbsp;|&nbsp;{" "}
         <a href="mailto:lmbdv50@gmail.com" style={{ color: "#3b82f6" }}>
           lmbdv50@gmail.com
@@ -196,7 +196,7 @@ export default function PrivacyPage() {
         </a>
       </p>
 
-      <p style={{ marginTop: 60, fontSize: 12, color: "#334155" }}>
+      <p style={{ marginTop: 60, fontSize: 13, color: "#7B8BA3" }}>
         © 2026 CronoBorder
       </p>
     </main>

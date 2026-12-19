@@ -52,7 +52,8 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
   const today = localDow(history?.timezone ?? timezone);
   const weeks = Math.round((history?.days ?? 56) / 7);
 
-  if (failed) return null;
+  // Hidden until there's enough history to say something; a big empty frame reads as broken
+  if (failed || !grid || coverage(grid) < 0.5) return null;
 
   const dayName = (dow: number) => t(`days.${dow}`);
   const describe = (c: Cell) =>
@@ -62,20 +63,13 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
 
   return (
     <section className="mb-3" style={CARD} data-testid="weekly-pattern">
-      <p className="text-[10px] text-[#334155] uppercase font-bold mb-1" style={{ letterSpacing: 0.8 }}>
+      <p className="text-[11px] text-[#7B8BA3] uppercase font-bold mb-1" style={{ letterSpacing: 0.8 }}>
         {t("title")}
       </p>
-      <p className="text-[11px] text-[#475569] mb-3">{t("subtitle", { lane: laneLabel, weeks })}</p>
+      <p className="text-[12px] text-[#8A9AB2] mb-3">{t("subtitle", { lane: laneLabel, weeks })}</p>
 
-      {!grid && <div className="skeleton h-[150px] rounded-lg" />}
+      {(
 
-      {grid && coverage(grid) < 0.5 && (
-        <p className="text-[12px] text-[#64748B] py-6 text-center" data-testid="weekly-not-enough">
-          {t("notEnough")}
-        </p>
-      )}
-
-      {grid && coverage(grid) >= 0.5 && (
         <>
           {/* Grid */}
           <div className="relative" onPointerLeave={() => setHover(null)}>
@@ -88,8 +82,8 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
               {grid.map((row, r) => (
                 <div key={row[0].dow} className="contents">
                   <span
-                    className="text-[10px] self-center"
-                    style={{ color: row[0].dow === today ? "#F1F5F9" : "#475569", fontWeight: row[0].dow === today ? 700 : 400 }}
+                    className="text-[11px] self-center"
+                    style={{ color: row[0].dow === today ? "#F1F5F9" : "#8A9AB2", fontWeight: row[0].dow === today ? 700 : 400 }}
                   >
                     {dayName(row[0].dow)}
                   </span>
@@ -124,7 +118,7 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
               {/* Hour axis */}
               <span />
               {Array.from({ length: 24 }, (_, h) => (
-                <span key={h} className="text-[9px] text-[#334155] text-center whitespace-nowrap overflow-visible">
+                <span key={h} className="text-[10px] text-[#7B8BA3] text-center whitespace-nowrap overflow-visible">
                   {h % 6 === 0 ? (locale.startsWith("es") ? h : formatHourLabel(h, locale).replace(" ", "").toLowerCase().replace("m", "")) : ""}
                 </span>
               ))}
@@ -133,7 +127,7 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
             {hover && (
               <div
                 role="tooltip"
-                className="absolute pointer-events-none text-[11px] text-[#F1F5F9] whitespace-nowrap"
+                className="absolute pointer-events-none text-[12px] text-[#F1F5F9] whitespace-nowrap"
                 style={{
                   left: hover.x,
                   top: hover.y - 8,
@@ -151,7 +145,7 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-3 text-[10px] text-[#64748B]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-3 text-[11px] text-[#8A9AB2]">
             <span className="flex items-center gap-1">
               {t("shorter")}
               {WAIT_BIN_COLORS.map((c, i) => (
@@ -167,7 +161,7 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
           </div>
 
           {/* Lightest hour per day: the text version of the rings */}
-          <p className="text-[10px] text-[#334155] uppercase font-bold mt-4 mb-2 flex items-center gap-1.5" style={{ letterSpacing: 0.8 }}>
+          <p className="text-[11px] text-[#7B8BA3] uppercase font-bold mt-4 mb-2 flex items-center gap-1.5" style={{ letterSpacing: 0.8 }}>
             <span style={{ width: 10, height: 10, borderRadius: 2, boxShadow: `0 0 0 2px ${RING}`, display: "inline-block" }} />
             {t("lightest")}
           </p>
@@ -181,11 +175,11 @@ export default function WeeklyPattern({ crossingId, lane, laneLabel, timezone }:
                   className="text-center rounded-lg py-1.5"
                   style={{ background: isToday ? "rgba(255,255,255,0.06)" : "transparent" }}
                 >
-                  <div className="text-[10px]" style={{ color: isToday ? "#F1F5F9" : "#475569", fontWeight: isToday ? 700 : 400 }}>
+                  <div className="text-[11px]" style={{ color: isToday ? "#F1F5F9" : "#8A9AB2", fontWeight: isToday ? 700 : 400 }}>
                     {isToday ? t("today") : dayName(row[0].dow)}
                   </div>
-                  <div className="text-[11px] text-[#CBD5E1] font-semibold">{b ? formatHourLabel(b.hour, locale) : "—"}</div>
-                  <div className="text-[10px] text-[#64748B]">{b ? `~${b.median} ${t("minutes")}` : ""}</div>
+                  <div className="text-[12px] text-[#CBD5E1] font-semibold">{b ? formatHourLabel(b.hour, locale) : "—"}</div>
+                  <div className="text-[11px] text-[#8A9AB2]">{b ? `~${b.median} ${t("minutes")}` : ""}</div>
                 </div>
               );
             })}

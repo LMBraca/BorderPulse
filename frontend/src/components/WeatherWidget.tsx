@@ -55,7 +55,7 @@ export default function WeatherWidget({ latitude, longitude }: WeatherWidgetProp
       <p className="font-display font-bold text-lg text-white leading-tight">
         {weather.temperature}{unitLabel}
       </p>
-      <p className="text-xs text-slate-500 mt-0.5">{desc}</p>
+      <p className="text-xs text-[#8A9AB2] mt-0.5">{desc}</p>
     </div>
   );
 }

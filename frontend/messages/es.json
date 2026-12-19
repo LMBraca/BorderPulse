@@ -13,26 +13,33 @@
     "minsAgo": "hace {mins}m",
     "hoursAgo": "hace {hrs}h",
     "stale": "Desactualizado",
-    "perDay": "/dia",
-    "cbpStale": "Los datos de CBP no se han actualizado en {time}. Mostrando ultimos tiempos conocidos.",
+    "perDay": "/día",
+    "cbpStale": "Los datos de CBP no se han actualizado en {time}. Mostrando últimos tiempos conocidos.",
     "daysAgo": "{days}d {hrs}h",
     "cbpNoData": "No hay datos disponibles de CBP. Los tiempos de espera pueden no estar disponibles.",
     "openNow": "Abierto ahora",
-    "closedNow": "Cerrado ahora"
+    "closedNow": "Cerrado ahora",
+    "lanesClosed": "{count, plural, one {# cerrado} other {# cerrados}}",
+    "save": "Guardar",
+    "unsave": "Quitar de guardados",
+    "noReports": "Sin tiempos de espera reportados ahora",
+    "headlineLane": "{lane}",
+    "clear": "Borrar búsqueda",
+    "noReportsShort": "Sin reportes"
   },
   "nav": {
     "home": "Inicio",
     "map": "Mapa",
     "saved": "Guardados",
     "settings": "Ajustes",
-    "sourceOnGithub": "Codigo en GitHub",
-    "buyMeACoffee": "Invitame un cafe"
+    "sourceOnGithub": "Código en GitHub",
+    "buyMeACoffee": "Invítame un café"
   },
   "home": {
     "allCrossings": "Todos los cruces",
     "searchPlaceholder": "Buscar cruces...",
-    "favorites": "Favoritos",
-    "noResults": "Ningun cruce coincide con \"{query}\"",
+    "favorites": "Guardados",
+    "noResults": "Ningún cruce coincide con \"{query}\"",
     "loadError": "No se pudieron cargar los cruces",
     "states": {
       "CA": "California",
@@ -63,27 +70,27 @@
     "embedLink": "Agrégalo a tu sitio web"
   },
   "lanes": {
-    "standard_vehicle": "Estandar",
+    "standard_vehicle": "Normal",
     "sentri": "SENTRI",
     "ready_lane": "Ready Lane",
-    "pedestrian": "Peatonal",
-    "pedestrian_ready": "Peat. Ready",
-    "commercial": "Comercial",
+    "pedestrian": "A pie",
+    "pedestrian_ready": "A pie Ready",
+    "commercial": "Carga",
     "short": {
-      "standard_vehicle": "Std",
+      "standard_vehicle": "Normal",
       "sentri": "SENTRI",
       "ready_lane": "Ready",
-      "pedestrian": "Peat",
-      "pedestrian_ready": "Peat Ready",
-      "commercial": "Com"
+      "pedestrian": "A pie",
+      "pedestrian_ready": "A pie Ready",
+      "commercial": "Carga"
     },
     "full": {
-      "standard_vehicle": "Vehiculo estandar",
+      "standard_vehicle": "Normal",
       "sentri": "SENTRI",
       "ready_lane": "Ready Lane",
-      "pedestrian": "Peatonal",
-      "pedestrian_ready": "Peatonal Ready Lane",
-      "commercial": "Comercial"
+      "pedestrian": "A pie",
+      "pedestrian_ready": "A pie Ready",
+      "commercial": "Carga"
     }
   },
   "trends": {
@@ -92,19 +99,20 @@
     "stable": "Estable"
   },
   "chart": {
-    "notEnoughData": "Aun no hay suficientes datos",
+    "notEnoughData": "Aún no hay suficientes datos",
     "range": "Rango: {min}–{max} min",
-    "forecast": "Pronostico",
+    "forecast": "Pronóstico",
     "actual": "Real",
-    "forecastLegend": "Pronostico (prom. 90d)",
+    "forecastLegend": "Pronóstico (prom. 90d)",
     "now": "Ahora",
     "reliable": "Confiable",
     "moderate": "Moderado",
     "limitedData": "Datos limitados",
-    "lowConfidenceNote": "Basado en datos limitados — tomar como estimacion aproximada",
-    "bestStable": "Los tiempos de espera se ven estables para las proximas horas",
-    "bestNow": "Los tiempos de espera estan cerca de su minimo ahora mismo",
-    "bestLater": "Generalmente mas bajo a las {time} (~{wait} min). Podrias ahorrar ~{savings} min vs. los {current} min actuales."
+    "lowConfidenceNote": "Basado en datos limitados — tomar como estimación aproximada",
+    "bestStable": "Los tiempos de espera se ven estables para las próximas horas",
+    "bestNow": "Ahora mismo está mejor que el pronóstico para más tarde",
+    "bestLater": "Generalmente más bajo a las {time} (~{wait} min). Podrías ahorrar ~{savings} min vs. los {current} min actuales.",
+    "rising": "La espera suele subir desde ahora, a unos {peak} min hacia las {time}. Si puedes, cruza antes."
   },
   "weather": {
     "0": "Despejado",
@@ -132,20 +140,21 @@
     "82": "Chubascos fuertes",
     "85": "Chubascos de nieve ligeros",
     "86": "Chubascos de nieve fuertes",
-    "95": "Tormenta electrica",
+    "95": "Tormenta eléctrica",
     "96": "Tormenta con granizo",
     "99": "Tormenta severa",
     "unknown": "Desconocido"
   },
   "exchange": {
     "label": "USD / MXN",
-    "today": "hoy"
+    "today": "hoy",
+    "perUsd": "por 1 dólar (USD)"
   },
   "favorites": {
-    "title": "Cruces guardados",
-    "subtitle": "Tus cruces fronterizos frecuentes",
-    "empty": "Sin favoritos aun",
-    "emptyHint": "Toca el icono de corazon en cualquier cruce para guardarlo aqui",
+    "title": "Guardados",
+    "subtitle": "{count, plural, =0 {Ningún cruce guardado} one {# cruce guardado} other {# cruces guardados}}",
+    "empty": "Aún no has guardado cruces",
+    "emptyHint": "Toca el corazón de cualquier cruce para tenerlo aquí.",
     "browseCrossings": "Ver cruces"
   },
   "map": {
@@ -155,18 +164,20 @@
     "noData": "Sin datos",
     "legendGreen": "< 20 min",
     "legendYellow": "20–45 min",
-    "legendRed": "> 45 min"
+    "legendRed": "> 45 min",
+    "slowestLane": "carril más lento",
+    "openCrossing": "Ver cruce"
   },
   "feedback": {
     "title": "Comentarios",
-    "description": "Reporta un error, sugiere una funcion o comparte tu opinion",
+    "description": "Reporta un error, sugiere una función o comparte tu opinión",
     "bug": "Error",
     "feature": "Sugerencia",
     "other": "Otro",
     "placeholder": "Describe tu comentario...",
     "submit": "Enviar",
     "sending": "Enviando...",
-    "success": "Gracias por tu comentario!",
+    "success": "¡Gracias por tu comentario!",
     "error": "Error al enviar. Intenta de nuevo.",
     "empty": "Por favor escribe un mensaje"
   },
@@ -179,15 +190,26 @@
     "temperatureUnit": "Unidad de temperatura",
     "temperatureUnitDesc": "Unidades usadas en el widget del clima",
     "language": "Idioma",
-    "languageDesc": "Idioma de la aplicacion y prefijo de URL",
+    "languageDesc": "Idioma de la aplicación y prefijo de URL",
     "about": "Acerca de",
-    "aboutText1": "Tiempos de espera en la frontera EE.UU.-Mexico en tiempo real y predicciones. Datos de la API de CBP, actualizados aproximadamente cada 15 minutos.",
-    "aboutText2": "Predicciones basadas en patrones historicos por dia de la semana y hora del dia. Mejoran conforme se acumulan datos.",
-    "widgetLink": "Agrega los tiempos de espera a tu sitio web"
+    "aboutText1": "Tiempos de espera en la frontera EE.UU.-México en tiempo real y predicciones. Datos de la API de CBP, actualizados aproximadamente cada 15 minutos.",
+    "aboutText2": "Predicciones basadas en patrones históricos por día de la semana y hora del día. Mejoran conforme se acumulan datos.",
+    "widgetLink": "Agrega los tiempos de espera a tu sitio web",
+    "preferencesGroup": "Preferencias",
+    "displayGroup": "Visualización",
+    "versionLabel": "Versión",
+    "tz": {
+      "America_Tijuana": "Pacífico (Tijuana)",
+      "America_Los_Angeles": "Pacífico (EE.UU.)",
+      "America_Phoenix": "Arizona (sin horario de verano)",
+      "America_Denver": "Montaña",
+      "America_Chicago": "Centro (EE.UU.)",
+      "America_Mexico_City": "Centro (México)"
+    }
   },
   "metadata": {
     "title": "CronoBorder — Tiempos de espera en la frontera",
-    "description": "Tiempos de espera en cruces fronterizos EE.UU.-Mexico en tiempo real, predicciones y sugerencias."
+    "description": "Tiempos de espera en cruces fronterizos EE.UU.-México en tiempo real, predicciones y sugerencias."
   },
   "areas": {
     "san-diego-tijuana": "Tijuana – San Diego",
@@ -234,11 +256,11 @@
     "pair": "{fast} vs. {base}",
     "saves": "Normalmente ahorra {mins} min",
     "noSaving": "Normalmente no es más rápido",
-    "slower": "Más lento que {base} el {pct}% del tiempo",
-    "neverSlower": "Ni una vez más lento que {base} en {days} días",
-    "nowFaster": "Ahora: {mins} min más rápido",
-    "nowSlower": "Ahora: {mins} min más lento que {base}",
-    "nowSame": "Ahora: más o menos igual",
+    "slower": "más lento que el carril {base} el {pct}% del tiempo",
+    "neverSlower": "nunca más lento que el carril {base} en {days} días",
+    "nowFaster": "{mins} min más rápido ahora",
+    "nowSlower": "{mins} min más lento ahora",
+    "nowSame": "Casi igual ahora",
     "footnote": "Comparado en los mismos momentos durante los últimos {days} días."
   },
   "table": {
@@ -249,7 +271,7 @@
   },
   "alerts": {
     "title": "Alerta de espera",
-    "prompt": "Avísame cuando {lane} esté en o por debajo de",
+    "prompt": "Avísame cuando el carril {lane} esté en o por debajo de",
     "minutes": "{n} min",
     "repeat": "Repetir",
     "repeatOn": "Cada vez que baje, durante 30 días",
@@ -259,7 +281,7 @@
     "update": "Actualizar alerta",
     "saving": "Guardando…",
     "saved": "Alerta activada. Te enviaremos una notificación.",
-    "active": "Activa: {lane} en {n} min o menos",
+    "active": "Activa: carril {lane} en {n} min o menos",
     "activeOnce": "una vez",
     "activeRepeat": "se repite",
     "remove": "Quitar",
@@ -306,5 +328,11 @@
     "free": "Uso gratuito. Por favor conserva el enlace a CronoBorder.",
     "preview": "Vista previa",
     "iframeTitle": "Tiempos de espera en {name}"
+  },
+  "footer": {
+    "source": "Los tiempos de espera vienen de la Oficina de Aduanas y Protección Fronteriza de EE.UU. (CBP) y se actualizan cada pocos minutos. CronoBorder es independiente y no está afiliado a la CBP.",
+    "widget": "Agrega los tiempos de espera a tu sitio",
+    "support": "Ayuda",
+    "privacy": "Privacidad"
   }
 }

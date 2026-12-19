@@ -31,7 +31,7 @@ function NavLink({
       className={`flex items-center gap-3 px-3 py-2 rounded-[10px] transition-colors ${
         isActive
           ? "text-white bg-white/[0.07]"
-          : "text-[#475569] hover:text-[#94A3B8] hover:bg-white/[0.04]"
+          : "text-[#8A9AB2] hover:text-[#E2E8F0] hover:bg-white/[0.04]"
       }`}
     >
       <Icon size={18} strokeWidth={isActive ? 2.2 : 1.5} />
@@ -45,8 +45,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useTrackInAppNavigation(pathname);
   const t = useTranslations("nav");
 
+  // Crossing and city pages are part of browsing from Home, so Home stays highlighted there
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/"
+      ? pathname === "/" || pathname.startsWith("/city/") || pathname.startsWith("/crossing/")
+      : pathname.startsWith(href);
 
   return (
     <div className="min-h-dvh flex">
@@ -59,7 +62,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               {SITE_NAME}
             </span>
           </Link>
-          <p className="text-[10px] text-[#334155] mt-1 pl-[38px]">
+          <p className="text-[11px] text-[#7B8BA3] mt-1 pl-[38px]">
             {t("home") === "Inicio" ? "Tiempos de espera en la frontera" : "Live border wait times"}
           </p>
         </div>
@@ -81,7 +84,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             href="https://github.com/LMBraca/BorderPulse"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs text-[#334155] hover:text-[#475569] transition-colors"
+            className="flex items-center gap-2 text-xs text-[#7B8BA3] hover:text-[#CBD5E1] transition-colors"
           >
             <Github size={14} />
             {t("sourceOnGithub")}
@@ -90,7 +93,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             href="https://buymeacoffee.com/lmbraca"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-xs text-[#334155] hover:text-[#475569] transition-colors"
+            className="flex items-center gap-2 text-xs text-[#7B8BA3] hover:text-[#CBD5E1] transition-colors"
           >
             <Coffee size={14} />
             {t("buyMeACoffee")}
@@ -119,11 +122,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className={`flex flex-col items-center gap-0.5 px-5 py-[5px] rounded-[14px] transition-colors ${
                 isActive(href)
                   ? "text-white bg-white/[0.08]"
-                  : "text-[#475569] hover:text-[#94A3B8]"
+                  : "text-[#8A9AB2] hover:text-[#E2E8F0]"
               }`}
             >
               <Icon size={18} strokeWidth={isActive(href) ? 2.2 : 1.5} />
-              <span className="text-[10px] font-display font-medium">
+              <span className="text-[11px] font-display font-medium">
                 {t(tKey)}
               </span>
             </Link>

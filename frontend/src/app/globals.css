@@ -35,7 +35,21 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
 }
 .leaflet-popup-tip { background: #0F2245 !important; }
-.leaflet-popup-close-button { color: #64748B !important; }
+.leaflet-popup-close-button { color: #94A3B8 !important; }
+
+/* Zoom buttons big enough for a thumb, in the site's dark style */
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a {
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  font-size: 20px !important;
+  background: #0C1B30 !important;
+  color: #E2E8F0 !important;
+  border-bottom-color: rgba(255,255,255,0.08) !important;
+}
+.leaflet-bar a:hover { background: #0F2245 !important; }
+.leaflet-bar, .leaflet-touch .leaflet-bar { border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 10px !important; overflow: hidden; }
 
 /* Refresh spin */
 @keyframes bp-spin { to { transform: rotate(360deg); } }

@@ -71,20 +71,14 @@ export default function ExchangeRate() {
 
   return (
     <div>
-      <p className="text-[10px] text-slate-600 uppercase tracking-wider font-medium mb-1.5">
-        {t("label")}
+      {/* "19.99 MXN per 1 US dollar": a rate, not a price; the change is neutral since up is good for some and bad for others */}
+      <p className="font-display font-bold text-[22px] text-white leading-tight tabular-nums">
+        {rate.toFixed(2)} <span className="text-[13px] font-medium text-[#94A3B8]">MXN</span>
       </p>
-      <p className="font-display font-bold text-lg text-white leading-tight">
-        ${rate.toFixed(2)}
-      </p>
-      {change !== null && (
-        <p
-          className={`text-xs mt-0.5 ${
-            isUp ? "text-emerald-400" : "text-red-400"
-          }`}
-        >
-          {isUp ? "+" : ""}
-          {change.toFixed(2)} {t("today")}
+      <p className="text-[12px] text-[#8A9AB2] mt-0.5">{t("perUsd")}</p>
+      {change !== null && Math.abs(change) >= 0.005 && (
+        <p className="text-[12px] text-[#94A3B8] mt-1 tabular-nums">
+          {isUp ? "▲" : "▼"} {Math.abs(change).toFixed(2)} {t("today")}
         </p>
       )}
     </div>

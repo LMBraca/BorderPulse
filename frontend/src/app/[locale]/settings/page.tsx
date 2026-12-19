@@ -20,6 +20,8 @@ type FeedbackType = "bug" | "feature" | "other";
 
 export default function SettingsPage() {
   const t = useTranslations("settings");
+  const tn = useTranslations("nav");
+  const tSettings = t; // the timezone list below shadows `t`
   const tf = useTranslations("feedback");
   const tl = useTranslations("lanes.full");
   const locale = useLocale();
@@ -97,13 +99,13 @@ export default function SettingsPage() {
         <div className="max-w-[560px] mx-auto space-y-5">
           {/* Preferences group */}
           <div>
-            <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+            <p className="text-[11px] font-bold text-[#7B8BA3] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
               {t("preferencesGroup") ?? "Preferences"}
             </p>
             <div style={groupCardStyle}>
               <div style={{ ...itemStyle, ...itemBorder }}>
                 <span className="text-sm text-[#94A3B8] flex items-center gap-2.5">
-                  <Languages size={16} className="text-[#475569]" /> {t("language")}
+                  <Languages size={16} className="text-[#8A9AB2]" /> {t("language")}
                 </span>
                 <select value={locale} onChange={(e) => handleLanguageChange(e.target.value)} className={selectClass} style={{ ...selectStyle, width: "auto" }}>
                   <option value="en" className="bg-navy-800">English</option>
@@ -112,7 +114,7 @@ export default function SettingsPage() {
               </div>
               <div style={{ ...itemStyle, ...itemBorder }}>
                 <span className="text-sm text-[#94A3B8] flex items-center gap-2.5">
-                  <Car size={16} className="text-[#475569]" /> {t("crossingType")}
+                  <Car size={16} className="text-[#8A9AB2]" /> {t("crossingType")}
                 </span>
                 <select
                   value={lane}
@@ -127,7 +129,26 @@ export default function SettingsPage() {
               </div>
               <div style={itemStyle}>
                 <span className="text-sm text-[#94A3B8] flex items-center gap-2.5">
-                  <Thermometer size={16} className="text-[#475569]" /> {t("temperatureUnit")}
+                  <Globe size={16} className="text-[#8A9AB2]" /> {t("timezone")}
+                </span>
+                <select value={tz} onChange={(e) => handleTzChange(e.target.value)} className={selectClass} style={{ ...selectStyle, width: "auto" }}>
+                  {BORDER_TIMEZONES.map((t) => (
+                    <option key={t.value} value={t.value} className="bg-navy-800">{tSettings(`tz.${t.value.replace("/", "_")}`)}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Display group */}
+          <div>
+            <p className="text-[11px] font-bold text-[#7B8BA3] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+              {t("displayGroup") ?? "Display"}
+            </p>
+            <div style={groupCardStyle}>
+              <div style={itemStyle}>
+                <span className="text-sm text-[#94A3B8] flex items-center gap-2.5">
+                  <Thermometer size={16} className="text-[#8A9AB2]" /> {t("temperatureUnit")}
                 </span>
                 <select value={tempUnit} onChange={(e) => handleTempUnitChange(e.target.value as TemperatureUnit)} className={selectClass} style={{ ...selectStyle, width: "auto" }}>
                   <option value="fahrenheit" className="bg-navy-800">°F</option>
@@ -137,47 +158,31 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Display group */}
-          <div>
-            <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
-              {t("displayGroup") ?? "Display"}
-            </p>
-            <div style={groupCardStyle}>
-              <div style={itemStyle}>
-                <span className="text-sm text-[#94A3B8] flex items-center gap-2.5">
-                  <Globe size={16} className="text-[#475569]" /> {t("timezone")}
-                </span>
-                <select value={tz} onChange={(e) => handleTzChange(e.target.value)} className={selectClass} style={{ ...selectStyle, width: "auto" }}>
-                  {BORDER_TIMEZONES.map((t) => (
-                    <option key={t.value} value={t.value} className="bg-navy-800">{t.label}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
           {/* Wait alerts (only when web push is on) */}
-          <MyAlertsList groupLabelClass="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" cardStyle={groupCardStyle} />
+          <MyAlertsList groupLabelClass="text-[11px] font-bold text-[#7B8BA3] uppercase mb-2 pl-0.5" cardStyle={groupCardStyle} />
 
           {/* Feedback group */}
           <div>
-            <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+            <p className="text-[11px] font-bold text-[#7B8BA3] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
               {tf("title")}
             </p>
             <div style={groupCardStyle}>
               <div style={{ padding: "13px 18px" }}>
-                <p className="text-xs text-[#475569] mb-3">{tf("description")}</p>
-                <div className="flex gap-1.5 mb-3">
+                <p className="text-[13px] text-[#94A3B8] mb-3">{tf("description")}</p>
+                {/* A segmented choice, so it doesn't read as page tabs */}
+                <div role="radiogroup" className="inline-flex p-0.5 mb-3 rounded-[10px] border border-white/[0.08] bg-white/[0.03]">
                   {(["bug", "feature", "other"] as FeedbackType[]).map((type) => (
                     <button
                       key={type}
+                      role="radio"
+                      aria-checked={fbType === type}
                       onClick={() => setFbType(type)}
-                      className="px-3 py-1.5 text-xs font-medium transition-all"
+                      className="h-8 px-3.5 text-[13px] font-medium transition-all"
                       style={{
-                        border: `1px solid ${fbType === type ? "rgba(255,255,255,0.1)" : "transparent"}`,
+                        border: "none",
                         borderRadius: 8,
-                        background: fbType === type ? "rgba(255,255,255,0.08)" : "transparent",
-                        color: fbType === type ? "#F1F5F9" : "#475569",
+                        background: fbType === type ? "rgba(255,255,255,0.12)" : "transparent",
+                        color: fbType === type ? "#F1F5F9" : "#94A3B8",
                         cursor: "pointer",
                       }}
                     >
@@ -193,7 +198,7 @@ export default function SettingsPage() {
                   maxLength={1000}
                   rows={4}
                   disabled={fbStatus === "sending" || fbStatus === "success"}
-                  className="w-full px-3 py-2 rounded-lg text-sm text-white placeholder:text-[#334155] focus:outline-none resize-none disabled:opacity-50"
+                  className="w-full px-3 py-2 rounded-lg text-sm text-white placeholder:text-[#7B8BA3] focus:outline-none resize-none disabled:opacity-50"
                   style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
                 />
                 <div className="flex items-center justify-between mt-2">
@@ -204,8 +209,7 @@ export default function SettingsPage() {
                   <button
                     onClick={handleFeedbackSubmit}
                     disabled={fbStatus === "sending" || fbStatus === "success" || !fbMessage.trim()}
-                    className="px-4 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                    style={{ background: "rgba(255,255,255,0.06)", color: "#94A3B8", border: "1px solid rgba(255,255,255,0.07)" }}
+                    className="h-9 px-4 rounded-lg text-[13px] font-semibold text-[#0A1628] bg-[#F1F5F9] hover:bg-white transition-colors disabled:bg-white/[0.06] disabled:text-[#7B8BA3] disabled:cursor-not-allowed"
                   >
                     {fbStatus === "sending" ? tf("sending") : tf("submit")}
                   </button>
@@ -216,7 +220,7 @@ export default function SettingsPage() {
 
           {/* About group */}
           <div>
-            <p className="text-[10px] font-bold text-[#334155] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
+            <p className="text-[11px] font-bold text-[#7B8BA3] uppercase mb-2 pl-0.5" style={{ letterSpacing: 1.2 }}>
               {t("about")}
             </p>
             <div style={groupCardStyle}>
@@ -229,19 +233,19 @@ export default function SettingsPage() {
                 </Link>
               </div>
               <div style={itemStyle}>
-                <span className="text-sm text-[#94A3B8]">Version</span>
-                <span className="text-[13px] text-[#334155]">1.0.0</span>
+                <span className="text-sm text-[#94A3B8]">{t("versionLabel")}</span>
+                <span className="text-[13px] text-[#7B8BA3]">1.1.0</span>
               </div>
             </div>
           </div>
 
           {/* Footer links */}
           <div className="flex gap-5 justify-center py-2">
-            <a href="https://github.com/LMBraca/BorderPulse" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-[#334155] hover:text-[#475569] transition-colors">
+            <a href="https://github.com/LMBraca/BorderPulse" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-[#7B8BA3] hover:text-[#CBD5E1] transition-colors">
               <Github size={13} /> GitHub ↗
             </a>
-            <a href="https://buymeacoffee.com/lmbraca" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-[#334155] hover:text-[#475569] transition-colors">
-              <Coffee size={13} /> Buy me a coffee ↗
+            <a href="https://buymeacoffee.com/lmbraca" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-[#7B8BA3] hover:text-[#CBD5E1] transition-colors">
+              <Coffee size={13} /> {tn("buyMeACoffee")} ↗
             </a>
           </div>
         </div>

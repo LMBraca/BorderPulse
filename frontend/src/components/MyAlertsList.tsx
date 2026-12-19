@@ -48,10 +48,10 @@ export default function MyAlertsList({ groupLabelClass, cardStyle }: { groupLabe
       <div style={cardStyle}>
         <div style={{ padding: "13px 18px" }} className="flex flex-col gap-2.5">
           <p className="text-sm text-[#94A3B8] flex items-center gap-2.5">
-            <BellRing size={16} className="text-[#475569]" aria-hidden /> {t("settingsTitle")}
+            <BellRing size={16} className="text-[#8A9AB2]" aria-hidden /> {t("settingsTitle")}
           </p>
           {alerts.length === 0 ? (
-            <p className="text-xs text-[#475569]">{t("noneBrowser")}</p>
+            <p className="text-xs text-[#8A9AB2]">{t("noneBrowser")}</p>
           ) : (
             alerts.map((a) => (
               <div key={a.id} className="flex items-center gap-3" data-testid={`my-alert-${a.id}`}>

@@ -158,7 +158,7 @@ export const STATUS_COLORS: Record<WaitStatus, string> = {
   green: "oklch(72% 0.14 148)",
   yellow: "oklch(78% 0.14 68)",
   red: "oklch(65% 0.17 25)",
-  unknown: "#475569",
+  unknown: "#7B8BA3",
   closed: "#4B5563",
 };
 
