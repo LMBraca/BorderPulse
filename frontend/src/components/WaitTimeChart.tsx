@@ -9,7 +9,8 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatHourLabel } from "@/lib/weekly";
 import type { HourlyPrediction, BestTimeSuggestion } from "@/lib/types";
 import { getCurrentHourInTimezone } from "@/lib/timezone";
 
@@ -31,25 +32,31 @@ interface ChartPoint {
   confidence?: string;
 }
 
-function formatTime(ts: number): string {
+function formatTime(ts: number, locale: string): string {
   const d = new Date(ts);
-  const h = d.getHours();
-  const m = d.getMinutes();
-  if (m === 0) {
-    if (h === 0) return "12 AM";
-    if (h < 12) return `${h} AM`;
-    if (h === 12) return "12 PM";
-    return `${h - 12} PM`;
-  }
-  return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+  if (d.getMinutes() === 0) return formatHourLabel(d.getHours(), locale);
+  return locale.startsWith("es")
+    ? d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false })
+    : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
 }
 
-function formatHour(hour: number): string {
-  if (hour === 0) return "12 AM";
-  if (hour < 12) return `${hour} AM`;
-  if (hour === 12) return "12 PM";
-  return `${hour - 12} PM`;
+/** Round-hour ticks across [min, max], about five of them. */
+function hourTicks(min: number, max: number): number[] {
+  const H = 3600_000;
+  const spanH = (max - min) / H;
+  const step = [1, 2, 3, 4, 6].find((s) => spanH / s <= 6) ?? 6;
+  const first = new Date(min);
+  first.setMinutes(0, 0, 0);
+  let t = first.getTime() < min ? first.getTime() + H : first.getTime();
+  while (new Date(t).getHours() % step !== 0) t += H;
+  const ticks: number[] = [];
+  for (; t <= max; t += step * H) ticks.push(t);
+  return ticks;
 }
+
+
+import { niceScale } from "@/lib/chartScale";
+import { pickInsight } from "@/lib/insight";
 
 function ChartTooltip({ active, payload, t }: any) {
   if (!active || !payload?.length) return null;
@@ -71,7 +78,7 @@ function ChartTooltip({ active, payload, t }: any) {
           {t("range", { min: data.p25, max: data.p75 })}
         </div>
       )}
-      <div className="text-xs text-slate-600 mt-0.5">
+      <div className="text-xs text-[#8A9AB2] mt-0.5">
         {isPrediction ? t("forecast") : t("actual")}
         {isPrediction && data.confidence && ` · ${
           data.confidence === "high" ? t("reliable") : data.confidence === "medium" ? t("moderate") : t("limitedData")
@@ -89,6 +96,8 @@ export default function WaitTimeChart({
   timezone,
 }: WaitTimeChartProps) {
   const t = useTranslations("chart");
+  const locale = useLocale();
+  const formatHour = (hour: number) => formatHourLabel(hour, locale);
   const now = Date.now();
   const sixHoursAgo = now - 6 * 60 * 60 * 1000;
   const currentHour = getCurrentHourInTimezone(timezone);
@@ -105,7 +114,7 @@ export default function WaitTimeChart({
       const ts = new Date(d.observedAt).getTime();
       return {
         time: ts,
-        label: formatTime(ts),
+        label: formatTime(ts, locale),
         actual: d.waitMinutes!,
         predicted: null,
         p25: null,
@@ -148,41 +157,45 @@ export default function WaitTimeChart({
 
   if (allPoints.length < 2) {
     return (
-      <div className="flex items-center justify-center h-48 text-slate-600 text-sm">
+      <div className="flex items-center justify-center h-48 text-[#8A9AB2] text-sm">
         {t("notEnoughData")}
       </div>
     );
   }
 
   const allWaits = allPoints.map((p) => p.actual ?? p.predicted ?? 0);
-  const minWait = Math.min(...allWaits);
-  const maxWait = Math.max(...allWaits);
-  const yPad = Math.max(2, (maxWait - minWait) * 0.15);
+  const { lo: yLo, hi: yHi, ticks: yTicks } = niceScale(Math.min(...allWaits), Math.max(...allWaits));
 
   const nowLabel = bridgePoints.length > 0 ? t("now") : undefined;
-  const tickInterval = Math.max(1, Math.floor(allPoints.length / 6));
+  // A real time axis: gaps in the data keep their true width, and ticks fall on round hours
+  const xMin = allPoints[0].time;
+  const xMax = allPoints[allPoints.length - 1].time;
+  const xTicks = hourTicks(xMin, xMax);
 
   return (
     <div>
       {bestTime && bestTime.bestHour != null && bestTime.bestWait != null && (() => {
-        const current = bestTime.currentWait ?? bestTime.bestWait!;
-        const savings = current - bestTime.bestWait!;
+        // Same rule as the app (lib/insight): a climbing forecast is called out before "steady"
+        const insight = pickInsight({
+          current: bestTime.currentWait ?? bestTime.bestWait!,
+          bestWait: bestTime.bestWait!,
+          bestHour: bestTime.bestHour!,
+          currentHour,
+          predictions,
+        });
         const bestMessage =
-          savings < 5
-            ? t("bestStable")
-            : bestTime.bestHour! <= currentHour
-              ? t("bestNow")
-              : t("bestLater", {
-                  time: formatHour(bestTime.bestHour!),
-                  wait: Math.round(bestTime.bestWait!),
-                  savings: Math.round(savings),
-                  current: Math.round(current),
-                });
+          insight.kind === "rising"
+            ? t("rising", { peak: insight.peak, time: formatHour(insight.hour) })
+            : insight.kind === "later"
+              ? t("bestLater", { time: formatHour(insight.hour), wait: insight.wait, savings: insight.savings, current: insight.current })
+              : insight.kind === "now"
+                ? t("bestNow")
+                : t("bestStable");
         return (
           <div className="rounded-lg px-3 py-2.5 mb-3 bg-white/[0.03] border border-subtle overflow-hidden">
             <p className="text-sm text-slate-300 break-words">{bestMessage}</p>
             {bestTime.confidence === "low" && (
-              <p className="text-xs text-slate-600 mt-1">{t("lowConfidenceNote")}</p>
+              <p className="text-xs text-[#8A9AB2] mt-1">{t("lowConfidenceNote")}</p>
             )}
           </div>
         );
@@ -190,28 +203,35 @@ export default function WaitTimeChart({
 
       <div className="h-44 sm:h-52">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={allPoints} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+          <AreaChart data={allPoints} margin={{ top: 22, right: 12, left: -12, bottom: 0 }}>
             <defs>
               <linearGradient id="actualGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#60A5FA" stopOpacity={0.2} />
                 <stop offset="100%" stopColor="#60A5FA" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="predictGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#94A3B8" stopOpacity={0.1} />
+                <stop offset="0%" stopColor="#CBD5E1" stopOpacity={0.16} />
                 <stop offset="100%" stopColor="#94A3B8" stopOpacity={0} />
               </linearGradient>
             </defs>
 
             <XAxis
-              dataKey="label"
-              tick={{ fill: "#475569", fontSize: 10 }}
+              dataKey="time"
+              type="number"
+              scale="time"
+              domain={[xMin, xMax]}
+              ticks={xTicks}
+              tickFormatter={(v: number) => formatHour(new Date(v).getHours())}
+              tick={{ fill: "#8A9AB2", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              interval={tickInterval}
+              interval={0}
             />
             <YAxis
-              domain={[Math.max(0, Math.floor(minWait - yPad)), Math.ceil(maxWait + yPad)]}
-              tick={{ fill: "#475569", fontSize: 10 }}
+              domain={[yLo, yHi]}
+              ticks={yTicks}
+              allowDecimals={false}
+              tick={{ fill: "#8A9AB2", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               unit="m"
@@ -231,9 +251,9 @@ export default function WaitTimeChart({
 
             <Area
               dataKey="predicted"
-              stroke="#94A3B8"
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
+              stroke="#CBD5E1"
+              strokeWidth={2}
+              strokeDasharray="5 4"
               fill="url(#predictGrad)"
               type="monotone"
               dot={false}
@@ -243,26 +263,18 @@ export default function WaitTimeChart({
 
             {nowLabel && (
               <ReferenceLine
-                x={nowLabel}
+                x={now}
                 stroke="rgba(255,255,255,0.15)"
                 strokeDasharray="3 3"
                 label={{
                   value: t("now"),
                   position: "top",
-                  fill: "#64748B",
-                  fontSize: 10,
+                  fill: "#CBD5E1",
+                  fontSize: 12,
                 }}
               />
             )}
 
-            {bestTime?.bestHour != null && bestTime.bestHour > currentHour && (
-              <ReferenceLine
-                x={formatHour(bestTime.bestHour)}
-                stroke="#34D399"
-                strokeDasharray="3 3"
-                strokeOpacity={0.5}
-              />
-            )}
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -270,11 +282,11 @@ export default function WaitTimeChart({
       <div className="flex items-center gap-3 mt-2">
         <div className="flex items-center gap-1">
           <div className="w-3 h-0.5 bg-blue-400 rounded-full shrink-0" />
-          <span className="text-[10px] text-slate-600">{t("actual")}</span>
+          <span className="text-[11px] text-[#8A9AB2]">{t("actual")}</span>
         </div>
         <div className="flex items-center gap-1">
           <div className="w-3 h-0.5 bg-slate-400 rounded-full shrink-0" style={{ borderTop: "1px dashed #94A3B8" }} />
-          <span className="text-[10px] text-slate-600">{t("forecastLegend")}</span>
+          <span className="text-[11px] text-[#8A9AB2]">{t("forecastLegend")}</span>
         </div>
       </div>
     </div>

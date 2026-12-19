@@ -9,7 +9,7 @@ import { SITE_NAME } from "@/lib/site";
 import type { CrossingSummary, LaneWaitTime } from "@/lib/types";
 
 const card = { background: "#0C1B30", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 14, padding: "14px 16px" };
-const label = "block text-[10px] font-bold text-[#475569] uppercase mb-1.5";
+const label = "block text-[11px] font-bold text-[#8A9AB2] uppercase mb-1.5";
 const control = "w-full px-3 py-2 rounded-lg text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]";
 const controlStyle = { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" };
 
@@ -98,18 +98,18 @@ export default function WidgetBuilder({ crossings, siteUrl }: { crossings: Cross
                   data-testid="w-code"
                   readOnly
                   value={code}
-                  rows={5}
+                  rows={2}
+                  wrap="off"
                   onFocus={(e) => e.currentTarget.select()}
-                  className={`${control} font-mono text-[11px] resize-none`}
+                  className={`${control} font-mono text-[12px] resize-none overflow-x-auto`}
                   style={controlStyle}
                 />
                 <div className="flex items-center justify-between mt-2 gap-3">
-                  <p className="text-[11px] text-[#64748B]">{t("free")}</p>
+                  <p className="text-[12px] text-[#8A9AB2]">{t("free")}</p>
                   <button
                     onClick={copy}
                     data-testid="w-copy"
-                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
-                    style={{ background: "#3B82F6" }}
+                    className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-[13px] font-semibold text-[#0A1628] bg-[#F1F5F9] hover:bg-white"
                   >
                     {copied ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
                     {copied ? t("copied") : t("copy")}

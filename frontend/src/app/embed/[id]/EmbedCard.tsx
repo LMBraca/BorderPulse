@@ -10,7 +10,7 @@ import { getWaitStatus, STATUS_COLORS, type CrossingDetail } from "@/lib/types";
 import { useNow } from "@/lib/useNow";
 
 const THEMES = {
-  dark: { bg: "#0C1B30", text: "#F1F5F9", muted: "#94A3B8", faint: "#64748B", rule: "rgba(255,255,255,0.07)", link: "#60A5FA" },
+  dark: { bg: "#0C1B30", text: "#F1F5F9", muted: "#94A3B8", faint: "#8A9AB2", rule: "rgba(255,255,255,0.07)", link: "#60A5FA" },
   light: { bg: "#FFFFFF", text: "#0F172A", muted: "#475569", faint: "#64748B", rule: "#E2E8F0", link: "#1D4ED8" },
 };
 

@@ -14,7 +14,7 @@ export default function FreshnessIndicator({ lastUpdated, dataLastUpdated }: Fre
 
   const displayTime = dataLastUpdated || lastUpdated;
   // Server render and hydration: no relative time yet (it would differ from the browser's)
-  if (now === null) return <span className="text-xs text-slate-500" aria-hidden />;
+  if (now === null) return <span className="text-xs text-[#8A9AB2]" aria-hidden />;
   const isStale = !displayTime || now - new Date(displayTime).getTime() > 600000;
 
   const getAgo = (): string => {
@@ -32,7 +32,7 @@ export default function FreshnessIndicator({ lastUpdated, dataLastUpdated }: Fre
   const ago = getAgo();
 
   return (
-    <span className={`text-xs ${isStale ? "text-yellow-400/70" : "text-slate-500"}`}>
+    <span className={`text-xs ${isStale ? "text-yellow-400/70" : "text-[#8A9AB2]"}`}>
       {isStale ? `${t("stale")} · ${ago}` : ago}
     </span>
   );

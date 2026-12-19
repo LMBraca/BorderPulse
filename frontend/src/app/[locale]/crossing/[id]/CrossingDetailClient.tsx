@@ -14,6 +14,7 @@ import AlertPanel from "@/components/AlertPanel";
 import WeatherWidget from "@/components/WeatherWidget";
 import ExchangeRate from "@/components/ExchangeRate";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
+import { getPreferredLane } from "@/lib/preferences";
 import dynamic from "next/dynamic";
 import type { CrossingDetail, PredictionResponse } from "@/lib/types";
 import { ArrowLeft, Heart, Video, ExternalLink } from "lucide-react";
@@ -41,6 +42,22 @@ type LaneTab =
   | "pedestrian_ready"
   | "commercial";
 
+const LANE_ORDER: LaneTab[] = ["standard_vehicle", "sentri", "ready_lane", "pedestrian", "pedestrian_ready", "commercial"];
+
+const laneHasWait = (c: CrossingDetail, lane: string) =>
+  c.lanes.some((l) => l.laneType === lane && !l.isClosed && l.waitMinutes !== null);
+
+/** The lane to open on: the given preference if it has a wait now, else the first lane (in the usual order) that does. */
+function pickLane(c: CrossingDetail | null, preferred?: string): LaneTab {
+  if (!c) return "standard_vehicle";
+  if (preferred && laneHasWait(c, preferred)) return preferred as LaneTab;
+  return (
+    LANE_ORDER.find((lane) => laneHasWait(c, lane)) ??
+    LANE_ORDER.find((lane) => c.lanes.some((l) => l.laneType === lane && l.isClosed)) ??
+    "standard_vehicle"
+  );
+}
+
 /** Crossing page. The server passes the data it rendered with, so the first paint (and search engines) get real content. */
 export default function CrossingDetailClient({ initialCrossing }: { initialCrossing: CrossingDetail | null }) {
   const params = useParams();
@@ -54,7 +71,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
 
   const [crossing, setCrossing] = useState<CrossingDetail | null>(initialCrossing);
   const [predictions, setPredictions] = useState<PredictionResponse | null>(null);
-  const [selectedLane, setSelectedLane] = useState<LaneTab>("standard_vehicle");
+  const [selectedLane, setSelectedLane] = useState<LaneTab>(() => pickLane(initialCrossing));
   const [fav, setFav] = useState(false);
   const [loading, setLoading] = useState(!initialCrossing);
   const [tz, setTz] = useState("America/Tijuana");
@@ -62,6 +79,17 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
   useEffect(() => {
     setTz(getUserTimezone());
   }, []);
+
+  // Once data is here, open on the lane chosen in Settings if it has a wait, and never on a lane with nothing to show
+  const crossingKey = crossing?.id;
+  useEffect(() => {
+    if (!crossing) return;
+    const preferred = getPreferredLane();
+    setSelectedLane((current) =>
+      laneHasWait(crossing, preferred) ? (preferred as LaneTab) : laneHasWait(crossing, current) ? current : pickLane(crossing)
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crossingKey]);
 
   useEffect(() => {
     if (!crossingId) return;
@@ -95,7 +123,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
   if (loading) {
     return (
       <div className="min-h-dvh p-4 space-y-3 pb-24 lg:pb-0">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl lg:max-w-3xl mx-auto">
           <div className="skeleton h-8 w-48 rounded-lg" />
           <div className="skeleton h-64 rounded-xl mt-4" />
           <div className="skeleton h-20 rounded-xl mt-3" />
@@ -108,7 +136,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
     return (
       <div className="min-h-dvh flex items-center justify-center pb-24 lg:pb-0">
         <div className="text-center">
-          <p className="text-slate-500 text-sm">{t("notFound")}</p>
+          <p className="text-[#8A9AB2] text-sm">{t("notFound")}</p>
           <button
             onClick={() => router.push("/")}
             className="mt-3 text-slate-300 text-sm hover:underline"
@@ -121,11 +149,12 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
   }
 
   const primaryLane = crossing.lanes.find((l) => l.laneType === selectedLane);
-  const availableLanes = crossing.lanes
-    .map((l) => l.laneType as LaneTab)
-    .filter((l) => {
-      try { tl(l); return true; } catch { return false; }
-    });
+  // Only lanes this crossing actually reports (a wait or "closed"); if none report, show them all
+  const knownLanes = crossing.lanes.filter((l) => {
+    try { tl(l.laneType); return true; } catch { return false; }
+  });
+  const reporting = knownLanes.filter((l) => l.waitMinutes !== null || l.isClosed);
+  const availableLanes = (reporting.length ? reporting : knownLanes).map((l) => l.laneType as LaneTab);
 
   const selectedLaneTypeId = primaryLane?.laneTypeId;
 
@@ -147,7 +176,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
             onClick={() => (hasInAppHistory() ? router.back() : router.push("/"))}
             aria-label={t("goBack")}
             className="shrink-0 transition-colors"
-            style={{ color: "#475569", fontSize: 20, background: "none", border: "none", cursor: "pointer", padding: "4px 6px", borderRadius: 8, display: "flex", alignItems: "center" }}
+            style={{ color: "#8A9AB2", fontSize: 20, background: "none", border: "none", cursor: "pointer", padding: "4px 6px", borderRadius: 8, display: "flex", alignItems: "center" }}
           >
             <ArrowLeft size={20} />
           </button>
@@ -155,27 +184,36 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
             <h1 className="font-display font-bold text-base text-[#F1F5F9] truncate" style={{ letterSpacing: -0.3 }}>
               {crossing.name}
             </h1>
-            <p className="text-[11px] text-[#475569] truncate">
+            <p className="text-[12px] text-[#8A9AB2] truncate">
               {crossing.cityMx},{" "}
               {MX_STATE_ABBR[crossing.stateMx] ?? crossing.stateMx} &rarr;{" "}
               {crossing.cityUs}, {crossing.stateUs}
             </p>
           </div>
           <button
+            type="button"
             onClick={handleFav}
-            className="shrink-0 transition-colors"
-            style={{ color: fav ? "oklch(65% 0.17 25)" : "#334155", fontSize: 18, background: "none", border: "none", cursor: "pointer", padding: 4, lineHeight: 1 }}
+            aria-pressed={fav}
+            aria-label={fav ? tc("unsave") : tc("save")}
+            title={fav ? tc("unsave") : tc("save")}
+            className="shrink-0 w-10 h-10 -mr-2 flex items-center justify-center rounded-full hover:bg-white/[0.06] transition-colors"
           >
-            {fav ? "♥" : "♡"}
+            <Heart
+              size={20}
+              strokeWidth={2}
+              style={{ color: fav ? "oklch(65% 0.17 25)" : "#8A9AB2" }}
+              fill={fav ? "oklch(65% 0.17 25)" : "none"}
+            />
           </button>
         </div>
       </header>
 
       <main className="px-4">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl lg:max-w-3xl mx-auto">
           {/* Lane tabs — scrollable row */}
           <div
-            className="flex gap-1.5 py-2.5 overflow-x-auto no-scrollbar"
+            className="flex flex-wrap gap-1.5 py-2.5"
+            role="tablist"
             style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
           >
             {availableLanes.map((lane) => {
@@ -186,14 +224,16 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
               return (
                 <button
                   key={lane}
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => setSelectedLane(lane)}
-                  className="flex items-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-medium transition-all"
+                  className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium transition-all"
                   style={{
                     padding: "7px 14px",
                     borderRadius: 10,
-                    border: `1px solid ${isActive ? "rgba(255,255,255,0.12)" : "transparent"}`,
-                    background: isActive ? "rgba(255,255,255,0.07)" : "transparent",
-                    color: isActive ? "#F1F5F9" : "#475569",
+                    border: `1px solid ${isActive ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.07)"}`,
+                    background: isActive ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.02)",
+                    color: isActive ? "#F1F5F9" : "#94A3B8",
                     cursor: "pointer",
                   }}
                 >
@@ -204,7 +244,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
                     </span>
                   )}
                   {l?.isClosed && (
-                    <span style={{ color: "#475569" }}>{tc("closed")}</span>
+                    <span style={{ color: "#8A9AB2" }}>{tc("closed")}</span>
                   )}
                 </button>
               );
@@ -213,12 +253,12 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
 
           {/* Posted hours + open now */}
           {crossing.hours && (
-            <div className="flex items-center gap-2 mt-3 text-[12px]" data-testid="port-hours">
-              <span className="text-[#475569]">{t("hours")}:</span>
+            <div className="flex items-center gap-2 mt-3 text-[13px]" data-testid="port-hours">
+              <span className="text-[#8A9AB2]">{t("hours")}:</span>
               <span className="text-[#94A3B8] font-medium">{formatHours(crossing.hours, locale)}</span>
               {crossing.openNow !== null && (
                 <span
-                  className="font-bold text-[11px]"
+                  className="font-bold text-[12px]"
                   style={{ color: crossing.openNow ? "oklch(72% 0.14 148)" : "#94A3B8" }}
                 >
                   · {crossing.openNow ? tc("openNow") : tc("closedNow")}
@@ -229,7 +269,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
 
           {crossing.notice && (
             <div
-              className="mt-2.5 text-[12px] text-yellow-400/90"
+              className="mt-2.5 text-[13px] text-yellow-400/90"
               style={{ background: "rgba(250,204,21,0.08)", border: "1px solid rgba(250,204,21,0.2)", borderRadius: 10, padding: "8px 12px" }}
             >
               <span className="font-bold">{t("cbpNotice")}:</span> {crossing.notice}
@@ -244,7 +284,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
                   href={c.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[12px] text-[#93C5FD] hover:text-[#BFDBFE] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[13px] text-[#93C5FD] hover:text-[#BFDBFE] transition-colors"
                   style={{ background: "rgba(96,165,250,0.08)", border: "1px solid rgba(96,165,250,0.2)", borderRadius: 8, padding: "5px 10px" }}
                 >
                   <Video size={13} aria-hidden />
@@ -275,11 +315,11 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
                   {heroIsClosed ? "—" : heroMinutes !== null ? heroMinutes : "—"}
                 </span>
                 <div className="flex flex-col gap-1">
-                  <span className="font-display text-[18px] text-[#475569]">
+                  <span className="font-display text-[18px] text-[#8A9AB2]">
                     {heroIsClosed ? tc("closed") : heroMinutes !== null ? tc("min") : tc("na")}
                   </span>
                   {primaryLane?.lanesOpen != null && !heroIsClosed && (
-                    <span className="text-[11px] text-[#334155]">
+                    <span className="text-[12px] text-[#7B8BA3]">
                       {t("lanesOpen", { count: primaryLane.lanesOpen })}
                     </span>
                   )}
@@ -324,7 +364,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
               className="overflow-hidden"
               style={{ background: "#0C1B30", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 14, padding: "14px 16px" }}
             >
-              <p className="text-[10px] text-[#334155] uppercase font-bold mb-2" style={{ letterSpacing: 0.8 }}>
+              <p className="text-[11px] text-[#7B8BA3] uppercase font-bold mb-2" style={{ letterSpacing: 0.8 }}>
                 {t("weather")}
               </p>
               <WeatherWidget latitude={crossing.latitude} longitude={crossing.longitude} />
@@ -333,7 +373,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
               className="overflow-hidden"
               style={{ background: "#0C1B30", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 14, padding: "14px 16px" }}
             >
-              <p className="text-[10px] text-[#334155] uppercase font-bold mb-2" style={{ letterSpacing: 0.8 }}>
+              <p className="text-[11px] text-[#7B8BA3] uppercase font-bold mb-2" style={{ letterSpacing: 0.8 }}>
                 {t("exchangeRate") ?? "Exchange"}
               </p>
               <ExchangeRate />
@@ -348,13 +388,13 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
             <TrafficMap latitude={crossing.latitude} longitude={crossing.longitude} />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 mt-1 text-[12px]">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-5 mb-8 text-[14px]">
             {crossing.area && (
-              <Link href={`/city/${crossing.area}`} className="text-[#64748B] hover:text-[#94A3B8] hover:underline" data-testid="city-link">
+              <Link href={`/city/${crossing.area}`} className="text-[#8A9AB2] hover:text-[#E2E8F0] hover:underline" data-testid="city-link">
                 {t("moreInArea", { area: ta(crossing.area) })}
               </Link>
             )}
-            <Link href={`/widget?crossing=${crossing.id}`} className="text-[#64748B] hover:text-[#94A3B8] hover:underline" data-testid="widget-link">
+            <Link href={`/widget?crossing=${crossing.id}`} className="text-[#8A9AB2] hover:text-[#E2E8F0] hover:underline" data-testid="widget-link">
               {t("embedLink")}
             </Link>
           </div>

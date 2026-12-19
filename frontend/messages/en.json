@@ -18,7 +18,13 @@
     "daysAgo": "{days}d {hrs}h",
     "cbpNoData": "No data available from CBP. Wait times may be unavailable.",
     "openNow": "Open now",
-    "closedNow": "Closed now"
+    "closedNow": "Closed now",
+    "lanesClosed": "{count} closed",
+    "save": "Save",
+    "unsave": "Remove from saved",
+    "noReports": "No wait times reported right now",
+    "headlineLane": "{lane} lane",
+    "clear": "Clear search"
   },
   "nav": {
     "home": "Home",
@@ -31,7 +37,7 @@
   "home": {
     "allCrossings": "All Crossings",
     "searchPlaceholder": "Search crossings...",
-    "favorites": "Favorites",
+    "favorites": "Saved",
     "noResults": "No crossings match \"{query}\"",
     "loadError": "Could not load crossing data",
     "states": {
@@ -67,7 +73,7 @@
     "sentri": "SENTRI",
     "ready_lane": "Ready Lane",
     "pedestrian": "Pedestrian",
-    "pedestrian_ready": "Ped. Ready",
+    "pedestrian_ready": "Ped Ready",
     "commercial": "Commercial",
     "short": {
       "standard_vehicle": "Std",
@@ -82,7 +88,7 @@
       "sentri": "SENTRI",
       "ready_lane": "Ready Lane",
       "pedestrian": "Pedestrian",
-      "pedestrian_ready": "Ped. Ready Lane",
+      "pedestrian_ready": "Ped Ready Lane",
       "commercial": "Commercial"
     }
   },
@@ -103,8 +109,9 @@
     "limitedData": "Limited data",
     "lowConfidenceNote": "Based on limited data — treat as a rough estimate",
     "bestStable": "Wait times look steady for the next several hours",
-    "bestNow": "Wait times are near their lowest right now",
-    "bestLater": "Typically lower around {time} (~{wait} min). Could save ~{savings} min vs. current {current} min."
+    "bestNow": "Right now beats the forecast for later today",
+    "bestLater": "Typically lower around {time} (~{wait} min). Could save ~{savings} min vs. current {current} min.",
+    "rising": "Waits usually climb from here, to about {peak} min by {time}. Go sooner if you can."
   },
   "weather": {
     "0": "Clear",
@@ -139,13 +146,14 @@
   },
   "exchange": {
     "label": "USD / MXN",
-    "today": "today"
+    "today": "today",
+    "perUsd": "per 1 US dollar"
   },
   "favorites": {
-    "title": "Saved Crossings",
-    "subtitle": "Your frequently used border crossings",
-    "empty": "No favorites yet",
-    "emptyHint": "Tap the heart icon on any crossing to save it here",
+    "title": "Saved",
+    "subtitle": "{count, plural, =0 {No saved crossings} one {# saved crossing} other {# saved crossings}}",
+    "empty": "Nothing saved yet",
+    "emptyHint": "Tap the heart on any crossing to keep it here.",
     "browseCrossings": "Browse Crossings"
   },
   "map": {
@@ -155,7 +163,9 @@
     "noData": "No data",
     "legendGreen": "< 20 min",
     "legendYellow": "20–45 min",
-    "legendRed": "> 45 min"
+    "legendRed": "> 45 min",
+    "slowestLane": "slowest lane",
+    "openCrossing": "Open crossing"
   },
   "feedback": {
     "title": "Feedback",
@@ -183,7 +193,18 @@
     "about": "About",
     "aboutText1": "Real-time US-Mexico border wait times and predictions. Data from the CBP Border Wait Times API, updated roughly every 15 minutes.",
     "aboutText2": "Predictions based on historical day-of-week and hour-of-day patterns. They improve as data accumulates.",
-    "widgetLink": "Add wait times to your website"
+    "widgetLink": "Add wait times to your website",
+    "preferencesGroup": "Preferences",
+    "displayGroup": "Display",
+    "versionLabel": "Version",
+    "tz": {
+      "America_Tijuana": "Pacific (Tijuana)",
+      "America_Los_Angeles": "Pacific (US)",
+      "America_Phoenix": "Arizona (no DST)",
+      "America_Denver": "Mountain",
+      "America_Chicago": "Central (US)",
+      "America_Mexico_City": "Central (Mexico)"
+    }
   },
   "metadata": {
     "title": "CronoBorder — Live Border Wait Times",
@@ -232,13 +253,13 @@
   "laneCompare": {
     "title": "Fast lanes vs. regular lanes",
     "pair": "{fast} vs. {base}",
-    "saves": "Typically saves {mins} min",
-    "noSaving": "Typically no faster",
-    "slower": "Slower than {base} {pct}% of the time",
-    "neverSlower": "Not slower than {base} once in {days} days",
-    "nowFaster": "Right now: {mins} min faster",
-    "nowSlower": "Right now: {mins} min slower than {base}",
-    "nowSame": "Right now: about the same",
+    "saves": "Usually saves {mins} min",
+    "noSaving": "Usually no faster",
+    "slower": "slower than {base} {pct}% of the time",
+    "neverSlower": "never slower than {base} in {days} days",
+    "nowFaster": "{mins} min faster now",
+    "nowSlower": "{mins} min slower now",
+    "nowSame": "About the same now",
     "footnote": "Compared at the same moments over the last {days} days."
   },
   "table": {
@@ -306,5 +327,11 @@
     "free": "Free to use. Please keep the CronoBorder link.",
     "preview": "Preview",
     "iframeTitle": "{name} border wait times"
+  },
+  "footer": {
+    "source": "Wait times come from U.S. Customs and Border Protection (CBP) and refresh every few minutes. CronoBorder is independent and not affiliated with CBP.",
+    "widget": "Add wait times to your website",
+    "support": "Help",
+    "privacy": "Privacy"
   }
 }

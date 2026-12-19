@@ -39,13 +39,13 @@ export default function AreaChips({ areas, selected, onSelect }: Props) {
       onClick={onClick}
       aria-pressed={active}
       data-area={key}
-      className="shrink-0 text-[12px] font-medium transition-colors whitespace-nowrap"
+      className="shrink-0 text-[13px] font-medium transition-colors whitespace-nowrap"
       style={{
-        padding: "5px 11px",
+        padding: "8px 14px",
         borderRadius: 999,
         border: `1px solid ${active ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.07)"}`,
         background: active ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.03)",
-        color: active ? "#F1F5F9" : "#64748B",
+        color: active ? "#F1F5F9" : "#94A3B8",
       }}
     >
       {label}

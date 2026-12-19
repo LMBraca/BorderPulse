@@ -43,8 +43,8 @@ export default function FavoritesPage() {
           <h1 className="font-display font-bold text-[18px] text-[#F1F5F9]" style={{ letterSpacing: -0.4 }}>
             {t("title")}
           </h1>
-          <p className="text-[11px] text-[#475569] mt-0.5">
-            {favorites.length} {t("subtitle")}
+          <p className="text-[12px] text-[#8A9AB2] mt-0.5">
+            {t("subtitle", { count: favorites.length })}
           </p>
         </div>
       </header>
@@ -61,9 +61,9 @@ export default function FavoritesPage() {
 
           {!loading && favorites.length === 0 && (
             <div className="mt-20 text-center">
-              <div className="text-[36px] text-[#334155] mb-3.5">♡</div>
-              <p className="text-[#475569] text-sm mb-1.5">{t("empty")}</p>
-              <p className="text-[#334155] text-xs">{t("emptyHint")}</p>
+              <div className="text-[36px] text-[#7B8BA3] mb-3.5">♡</div>
+              <p className="text-[#8A9AB2] text-sm mb-1.5">{t("empty")}</p>
+              <p className="text-[#7B8BA3] text-xs">{t("emptyHint")}</p>
               <Link
                 href="/"
                 className="inline-block mt-5 px-4 py-2 text-[#94A3B8] text-sm font-medium transition-colors"

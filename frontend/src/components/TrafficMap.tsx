@@ -71,7 +71,7 @@ export default function TrafficMap({
         style,
         config: {
           basemap: {
-            lightPreset: "dawn",
+            lightPreset: "night", // matches the dark page instead of a bright beige block
           },
         },
         center: [longitude, latitude],
@@ -82,6 +82,8 @@ export default function TrafficMap({
         maxZoom: 22,
         maxBounds: bounds,
         attributionControl: false,
+        // One finger scrolls the page on phones (two fingers pan the map); Ctrl+scroll zooms on desktop
+        cooperativeGestures: true,
       });
 
       map.addControl(new mapboxgl.NavigationControl(), "bottom-right");

@@ -21,6 +21,7 @@ from app.database import AsyncSessionLocal
 from app.models.port import PortOfEntry, LaneType
 from app.models.observation import WaitTimeObservation
 from app.services.cache import cache_live_wait, set_ingestion_status
+from app.services.notice import clean_notice
 from app.config import get_settings
 
 logger = structlog.get_logger()
@@ -202,7 +203,7 @@ def extract_port_status(records: list[dict], port_map: dict[str, int]) -> dict[i
         out[port_id] = {
             "hours": (str(r.get("hours") or "").strip() or None),
             "port_status": (str(r.get("port_status") or "").strip() or None),
-            "construction_notice": (str(r.get("construction_notice") or "").strip() or None),
+            "construction_notice": clean_notice(str(r.get("construction_notice") or "").strip()),
         }
     return out
 

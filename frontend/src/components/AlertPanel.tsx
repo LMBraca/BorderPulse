@@ -95,13 +95,13 @@ export default function AlertPanel({ crossingId, lane, laneLabel, currentWait }:
 
   return (
     <section className="mb-3 flex flex-col gap-2.5" data-testid="alert-card" style={card}>
-      <p className="text-[10px] text-[#334155] uppercase font-bold flex items-center gap-1.5" style={{ letterSpacing: 0.8 }}>
+      <p className="text-[11px] text-[#7B8BA3] uppercase font-bold flex items-center gap-1.5" style={{ letterSpacing: 0.8 }}>
         {existing ? <BellRing size={12} className="text-[#60A5FA]" aria-hidden /> : <Bell size={12} aria-hidden />}
         {t("title")}
       </p>
 
       {support !== "ok" ? (
-        <p className="text-[12px] text-[#94A3B8]" data-testid="alert-unsupported">
+        <p className="text-[13px] text-[#94A3B8]" data-testid="alert-unsupported">
           {support === "ios-needs-install" ? t("iosInstall") : t("unsupportedBrowser")}
         </p>
       ) : (
@@ -112,10 +112,10 @@ export default function AlertPanel({ crossingId, lane, laneLabel, currentWait }:
               style={{ background: "rgba(59,130,246,0.10)" }}
               data-testid="alert-active"
             >
-              <span className="text-[12px] font-medium text-[#F1F5F9]">
+              <span className="text-[13px] font-medium text-[#F1F5F9]">
                 {t("active", { lane: laneLabel, n: existing.thresholdMinutes })} · {existing.repeat ? t("activeRepeat") : t("activeOnce")}
               </span>
-              <button onClick={remove} className="text-[12px] font-bold text-[#60A5FA] hover:underline" data-testid="alert-remove">
+              <button onClick={remove} className="text-[13px] font-bold text-[#60A5FA] hover:underline" data-testid="alert-remove">
                 {t("remove")}
               </button>
             </div>
@@ -135,7 +135,7 @@ export default function AlertPanel({ crossingId, lane, laneLabel, currentWait }:
                     setThreshold(n);
                     if (status !== "saving") setStatus("idle");
                   }}
-                  className="flex-1 py-1.5 rounded-full text-[12px] font-semibold transition-colors"
+                  className="flex-1 py-1.5 rounded-full text-[13px] font-semibold transition-colors"
                   style={{
                     background: active ? "#3B82F6" : "#0A1628",
                     border: `1px solid ${active ? "#3B82F6" : "rgba(255,255,255,0.07)"}`,
@@ -151,7 +151,7 @@ export default function AlertPanel({ crossingId, lane, laneLabel, currentWait }:
           <div className="flex items-center gap-3">
             <span className="flex-1">
               <span className="block text-[13px] font-semibold text-[#F1F5F9]" id={`alert-repeat-${crossingId}`}>{t("repeat")}</span>
-              <span className="block text-[11px] text-[#64748B]">{repeat ? t("repeatOn") : t("repeatOff")}</span>
+              <span className="block text-[12px] text-[#8A9AB2]">{repeat ? t("repeatOn") : t("repeatOff")}</span>
             </span>
             <button
               type="button"
@@ -164,7 +164,7 @@ export default function AlertPanel({ crossingId, lane, laneLabel, currentWait }:
                 if (status !== "saving") setStatus("idle");
               }}
               className="relative h-6 w-10 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
-              style={{ background: repeat ? "#3B82F6" : "#1E293B" }}
+              style={{ background: repeat ? "#3B82F6" : "#3A4A63" }}
             >
               <span
                 aria-hidden
@@ -175,7 +175,7 @@ export default function AlertPanel({ crossingId, lane, laneLabel, currentWait }:
           </div>
 
           {alreadyUnder && (
-            <p className="text-[11px] text-[#64748B]" data-testid="alert-already-under">
+            <p className="text-[12px] text-[#8A9AB2]" data-testid="alert-already-under">
               {t("alreadyUnder", { wait: currentWait })}
             </p>
           )}
@@ -184,18 +184,17 @@ export default function AlertPanel({ crossingId, lane, laneLabel, currentWait }:
             onClick={save}
             disabled={status === "saving" || !changed}
             data-testid="alert-save"
-            className="py-2.5 rounded-[10px] text-[13px] font-bold text-white transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
-            style={{ background: "#3B82F6" }}
+            className="h-11 rounded-[10px] text-[14px] font-bold text-[#0A1628] bg-[#F1F5F9] hover:bg-white transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
           >
             {status === "saving" ? t("saving") : existing ? t("update") : t("set")}
           </button>
 
           <div aria-live="polite" data-testid="alert-status-region">
-            {status === "saved" && <p className="text-[12px]" style={{ color: "oklch(72% 0.14 148)" }} data-testid="alert-status">{t("saved")}</p>}
-            {status === "denied" && <p className="text-[12px] text-[#94A3B8]" data-testid="alert-status">{t("deniedBrowser")}</p>}
-            {status === "unsupported" && <p className="text-[12px] text-[#94A3B8]" data-testid="alert-status">{t("unsupportedBrowser")}</p>}
-            {status === "error" && <p className="text-[12px] text-[#94A3B8]" data-testid="alert-status">{t("error")}</p>}
-            {status === "limit" && <p className="text-[12px] text-[#94A3B8]" data-testid="alert-status">{t("limit", { max: config.maxPerDevice })}</p>}
+            {status === "saved" && <p className="text-[13px]" style={{ color: "oklch(72% 0.14 148)" }} data-testid="alert-status">{t("saved")}</p>}
+            {status === "denied" && <p className="text-[13px] text-[#94A3B8]" data-testid="alert-status">{t("deniedBrowser")}</p>}
+            {status === "unsupported" && <p className="text-[13px] text-[#94A3B8]" data-testid="alert-status">{t("unsupportedBrowser")}</p>}
+            {status === "error" && <p className="text-[13px] text-[#94A3B8]" data-testid="alert-status">{t("error")}</p>}
+            {status === "limit" && <p className="text-[13px] text-[#94A3B8]" data-testid="alert-status">{t("limit", { max: config.maxPerDevice })}</p>}
           </div>
         </>
       )}

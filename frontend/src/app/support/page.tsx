@@ -23,7 +23,7 @@ export default function SupportPage() {
       <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 4, color: "#f1f5f9" }}>
         CronoBorder Support
       </h1>
-      <p style={{ fontSize: 13, color: "#64748b", marginBottom: 40 }}>
+      <p style={{ fontSize: 13, color: "#8A9AB2", marginBottom: 40 }}>
         Real-time US–Mexico border crossing wait times
       </p>
 
@@ -109,9 +109,9 @@ export default function SupportPage() {
         .
       </p>
 
-      <p style={{ marginTop: 60, fontSize: 12, color: "#334155" }}>
+      <p style={{ marginTop: 60, fontSize: 13, color: "#7B8BA3" }}>
         © 2026 CronoBorder &nbsp;|&nbsp;{" "}
-        <a href="/privacy" style={{ color: "#475569", textDecoration: "none" }}>
+        <a href="/privacy" style={{ color: "#8A9AB2", textDecoration: "none" }}>
           Privacy Policy
         </a>
       </p>

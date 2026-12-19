@@ -16,7 +16,7 @@ const config: Config = {
           green: "#62c594",
           yellow: "#d4a847",
           red: "#c96450",
-          closed: "#4B5563",
+          closed: "#7B8BA3",  // also used as text, so it must stay readable
         },
         card: "#0C1B30",
         "card-hover": "#0F2245",
