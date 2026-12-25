@@ -6,37 +6,45 @@ import { ExternalLink } from "lucide-react";
 import { getCrossing } from "@/lib/api";
 import { embedLanes, type EmbedTheme } from "@/lib/embed";
 import { SITE_URL } from "@/lib/site";
-import { getWaitStatus, STATUS_COLORS, type CrossingDetail } from "@/lib/types";
+import { getWaitStatus, savedMinutes, STATUS_COLORS, type CrossingDetail, type SavedCopy } from "@/lib/types";
 import { useNow } from "@/lib/useNow";
 
 const THEMES = {
-  dark: { bg: "#0C1B30", text: "#F1F5F9", muted: "#94A3B8", faint: "#8A9AB2", rule: "rgba(255,255,255,0.07)", link: "#60A5FA" },
-  light: { bg: "#FFFFFF", text: "#0F172A", muted: "#475569", faint: "#64748B", rule: "#E2E8F0", link: "#1D4ED8" },
+  dark: { bg: "#0C1B30", text: "#F1F5F9", muted: "#94A3B8", faint: "#8A9AB2", rule: "rgba(255,255,255,0.07)", link: "#60A5FA", warn: "#FACC15" },
+  light: { bg: "#FFFFFF", text: "#0F172A", muted: "#475569", faint: "#64748B", rule: "#E2E8F0", link: "#1D4ED8", warn: "#A16207" },
 };
 
 interface Props {
   crossingId: number;
   initial: CrossingDetail | null;
+  initialSaved: SavedCopy | null;
   locale: "en" | "es";
   theme: EmbedTheme;
   /** Rows chosen by the widget builder (null: pick from the crossing's data) */
   lanes: string[] | null;
 }
 
-export default function EmbedCard({ crossingId, initial, locale, theme, lanes }: Props) {
+export default function EmbedCard({ crossingId, initial, initialSaved, locale, theme, lanes }: Props) {
   const t = useTranslations("embed");
   const tl = useTranslations("lanes.full");
   const tc = useTranslations("common");
   const now = useNow();
   const [crossing, setCrossing] = useState<CrossingDetail | null>(initial);
+  const [saved, setSaved] = useState(initialSaved);
   const c = THEMES[theme];
 
   useEffect(() => {
-    const load = () => getCrossing(crossingId).then(setCrossing).catch(() => undefined);
-    if (!initial) load();
+    const load = () =>
+      getCrossing(crossingId)
+        .then((live) => {
+          setCrossing(live);
+          setSaved(null);
+        })
+        .catch(() => undefined);
+    if (!initial || initialSaved) load();
     const id = setInterval(load, 60_000);
     return () => clearInterval(id);
-  }, [crossingId, initial]);
+  }, [crossingId, initial, initialSaved]);
 
   // Keep the rows from the first render so the card never changes height inside the host's iframe
   const rows = useMemo(() => lanes ?? embedLanes(initial?.lanes ?? crossing?.lanes ?? []), [lanes, initial, crossing === null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -84,7 +92,11 @@ export default function EmbedCard({ crossingId, initial, locale, theme, lanes }:
           </ul>
 
           <div className="mt-auto pt-2 flex items-center justify-between text-[11px]" style={{ color: c.faint }}>
-            <span>{ago ? t("updated", { ago }) : ""}</span>
+            {saved ? (
+              <span className="font-semibold" style={{ color: c.warn }} data-testid="saved-notice">{t("saved", { mins: savedMinutes(saved, now) })}</span>
+            ) : (
+              <span>{ago ? t("updated", { ago }) : ""}</span>
+            )}
             <a href={pageUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold hover:underline" style={{ color: c.link }}>
               {t("poweredBy")} <ExternalLink size={11} aria-hidden />
             </a>

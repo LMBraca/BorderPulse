@@ -8,23 +8,31 @@ import SiteFooter from "@/components/SiteFooter";
 import { Link } from "@/i18n/navigation";
 import CrossingCard from "@/components/CrossingCard";
 import FreshnessIndicator from "@/components/FreshnessIndicator";
+import SavedNotice from "@/components/SavedNotice";
 import { getCrossings } from "@/lib/api";
 import { areasWestToEast } from "@/lib/areas";
-import type { CrossingSummary } from "@/lib/types";
+import type { CrossingSummary, SavedCopy } from "@/lib/types";
 
 /** One metro area's crossings, refreshed every minute like the home list. */
-export default function CityClient({ slug, initialCrossings }: { slug: string; initialCrossings: CrossingSummary[] | null }) {
+export default function CityClient({ slug, initialCrossings, initialSaved }: { slug: string; initialCrossings: CrossingSummary[] | null; initialSaved: SavedCopy | null }) {
   const t = useTranslations("seo");
   const th = useTranslations("home");
   const ta = useTranslations("areas");
   const [all, setAll] = useState<CrossingSummary[] | null>(initialCrossings);
+  const [saved, setSaved] = useState(initialSaved);
 
   useEffect(() => {
-    const load = () => getCrossings().then(setAll).catch(() => undefined);
-    if (!initialCrossings) load();
+    const load = () =>
+      getCrossings()
+        .then((live) => {
+          setAll(live);
+          setSaved(null);
+        })
+        .catch(() => undefined);
+    if (!initialCrossings || initialSaved) load();
     const id = setInterval(load, 60_000);
     return () => clearInterval(id);
-  }, [initialCrossings]);
+  }, [initialCrossings, initialSaved]);
 
   const inArea = useMemo(() => (all ?? []).filter((c) => c.area === slug), [all, slug]);
   const others = useMemo(() => areasWestToEast(all ?? []).filter((a) => a !== slug), [all, slug]);
@@ -33,6 +41,7 @@ export default function CityClient({ slug, initialCrossings }: { slug: string; i
 
   return (
     <div className="min-h-dvh pb-[110px] lg:pb-10">
+      {saved && <SavedNotice saved={saved} />}
       <main className="px-4 lg:px-7 pt-4">
         <div className="max-w-[1200px] mx-auto">
           {/* Phones have no sidebar, so the page carries the brand like Home does */}

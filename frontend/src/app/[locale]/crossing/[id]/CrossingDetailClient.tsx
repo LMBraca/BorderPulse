@@ -5,9 +5,11 @@ import { useParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { getCrossing, getPredictions } from "@/lib/api";
+import { ApiError } from "@/lib/alerts";
 import { formatHours } from "@/lib/hours";
 import { getWaitStatus, STATUS_COLORS, MX_STATE_ABBR } from "@/lib/types";
 import FreshnessIndicator from "@/components/FreshnessIndicator";
+import SavedNotice from "@/components/SavedNotice";
 import WeeklyPattern from "@/components/WeeklyPattern";
 import LaneComparisonCard from "@/components/LaneComparisonCard";
 import AlertPanel from "@/components/AlertPanel";
@@ -16,7 +18,7 @@ import ExchangeRate from "@/components/ExchangeRate";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
 import { getPreferredLane } from "@/lib/preferences";
 import dynamic from "next/dynamic";
-import type { CrossingDetail, PredictionResponse } from "@/lib/types";
+import type { CrossingDetail, PredictionResponse, SavedCopy } from "@/lib/types";
 import { ArrowLeft, Heart, Video, ExternalLink } from "lucide-react";
 import { getUserTimezone } from "@/lib/timezone";
 import { hasInAppHistory } from "@/lib/navHistory";
@@ -59,7 +61,7 @@ function pickLane(c: CrossingDetail | null, preferred?: string): LaneTab {
 }
 
 /** Crossing page. The server passes the data it rendered with, so the first paint (and search engines) get real content. */
-export default function CrossingDetailClient({ initialCrossing }: { initialCrossing: CrossingDetail | null }) {
+export default function CrossingDetailClient({ initialCrossing, initialSaved }: { initialCrossing: CrossingDetail | null; initialSaved: SavedCopy | null }) {
   const params = useParams();
   const router = useRouter();
   const crossingId = Number(params.id);
@@ -67,9 +69,12 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
   const tc = useTranslations("common");
   const tl = useTranslations("lanes");
   const ta = useTranslations("areas");
+  const th = useTranslations("home");
   const locale = useLocale();
 
   const [crossing, setCrossing] = useState<CrossingDetail | null>(initialCrossing);
+  const [saved, setSaved] = useState(initialSaved);
+  const [missing, setMissing] = useState(false);
   const [predictions, setPredictions] = useState<PredictionResponse | null>(null);
   const [selectedLane, setSelectedLane] = useState<LaneTab>(() => pickLane(initialCrossing));
   const [fav, setFav] = useState(false);
@@ -91,13 +96,18 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [crossingKey]);
 
+  const showLive = (live: CrossingDetail) => {
+    setCrossing(live);
+    setSaved(null);
+  };
+
   useEffect(() => {
     if (!crossingId) return;
     setFav(isFavorite(crossingId));
 
     getCrossing(crossingId)
-      .then(setCrossing)
-      .catch(() => {})
+      .then(showLive)
+      .catch((err) => setMissing(err instanceof ApiError && err.status === 404))
       .finally(() => setLoading(false));
 
     getPredictions(crossingId, selectedLane, tz)
@@ -109,7 +119,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
     if (!crossingId) return;
     const interval = setInterval(() => {
       getCrossing(crossingId)
-        .then(setCrossing)
+        .then(showLive)
         .catch(() => {});
     }, 60000);
     return () => clearInterval(interval);
@@ -136,7 +146,7 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
     return (
       <div className="min-h-dvh flex items-center justify-center pb-24 lg:pb-0">
         <div className="text-center">
-          <p className="text-[#8A9AB2] text-sm">{t("notFound")}</p>
+          <p className="text-[#8A9AB2] text-sm">{missing ? t("notFound") : th("loadError")}</p>
           <button
             onClick={() => router.push("/")}
             className="mt-3 text-slate-300 text-sm hover:underline"
@@ -207,6 +217,8 @@ export default function CrossingDetailClient({ initialCrossing }: { initialCross
           </button>
         </div>
       </header>
+
+      {saved && <SavedNotice saved={saved} />}
 
       <main className="px-4">
         <div className="max-w-2xl lg:max-w-3xl mx-auto">

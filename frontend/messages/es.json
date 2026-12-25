@@ -15,6 +15,7 @@
     "stale": "Desactualizado",
     "perDay": "/día",
     "cbpStale": "Los datos de CBP no se han actualizado en {time}. Mostrando últimos tiempos conocidos.",
+    "savedCopy": "Los tiempos en vivo no están cargando. Estos se guardaron hace {mins, plural, one {# minuto} other {# minutos}} y pueden haber cambiado.",
     "daysAgo": "{days}d {hrs}h",
     "cbpNoData": "No hay datos disponibles de CBP. Los tiempos de espera pueden no estar disponibles.",
     "openNow": "Abierto ahora",
@@ -310,6 +311,7 @@
     "title": "Tiempos de espera en {name} · CronoBorder",
     "unavailable": "Los tiempos de espera no están disponibles ahora.",
     "updated": "Actualizado {ago}",
+    "saved": "Guardado hace {mins}m · no en vivo",
     "poweredBy": "CronoBorder"
   },
   "widget": {

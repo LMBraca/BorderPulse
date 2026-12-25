@@ -8,7 +8,7 @@ type Props = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale, id } = await params;
-  const crossing = await fetchCrossing(Number(id));
+  const { data: crossing } = await fetchCrossing(Number(id));
   if (crossing === "missing" || crossing === null) return {};
   const t = await getTranslations({ locale, namespace: "seo" });
   const name = locale === "es" ? crossing.nameEs || crossing.name : crossing.name;
@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CrossingPage({ params }: Props) {
   const { id } = await params;
-  const crossing = await fetchCrossing(Number(id));
+  const { data: crossing, saved } = await fetchCrossing(Number(id));
   if (crossing === "missing") notFound();
   // API unreachable from the server: the page still loads and fetches in the browser
-  return <CrossingDetailClient initialCrossing={crossing} />;
+  return <CrossingDetailClient initialCrossing={crossing} initialSaved={saved} />;
 }
