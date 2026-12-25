@@ -88,6 +88,7 @@ There are no accounts: a device's push token (or browser push endpoint) is what 
 ### Search pages and widget (web)
 
 - Crossing pages and city pages (`/en/city/el-paso-juarez`) are rendered on the server with live data, titles and English/Spanish alternates.
+- If the API doesn't answer the site's server (two tries, 1.5 s each), pages use the last good copy from the past 30 minutes, marked with its age, until the browser gets live data. Older copies are never shown. See `frontend/src/lib/serverData.ts`.
 - `sitemap.xml` and `robots.txt` are generated.
 - The public site is `https://cronoborder.com` (canonical URLs, sitemap, widget links). Set `NEXT_PUBLIC_SITE_URL` only to override it, e.g. for a staging copy.
 - The API's `BP_CORS_ORIGINS` must list every site origin that calls it from the browser (`https://cronoborder.com,https://www.cronoborder.com,https://border-pulse.vercel.app`).

@@ -11,15 +11,16 @@ import { areasWestToEast } from "@/lib/areas";
 import { formatDistance, sortByDistance, type LatLon } from "@/lib/geo";
 import { getCrossings } from "@/lib/api";
 import { getFavorites } from "@/lib/favorites";
-import type { CrossingSummary } from "@/lib/types";
+import type { CrossingSummary, SavedCopy } from "@/lib/types";
 import { useNow } from "@/lib/useNow";
 import { Link } from "@/i18n/navigation";
 import SiteFooter from "@/components/SiteFooter";
+import SavedNotice from "@/components/SavedNotice";
 import { foldText } from "@/lib/text";
 import { Search, RefreshCw, AlertTriangle, LocateFixed, LayoutGrid, Rows3 } from "lucide-react";
 
 /** Home list. The server passes the crossings it rendered with, so the first paint (and search engines) get real data. */
-export default function HomeClient({ initialCrossings }: { initialCrossings: CrossingSummary[] | null }) {
+export default function HomeClient({ initialCrossings, initialSaved }: { initialCrossings: CrossingSummary[] | null; initialSaved: SavedCopy | null }) {
   const t = useTranslations("home");
   const ta = useTranslations("areas");
   const now = useNow();
@@ -27,6 +28,7 @@ export default function HomeClient({ initialCrossings }: { initialCrossings: Cro
   const locale = useLocale();
 
   const [crossings, setCrossings] = useState<CrossingSummary[]>(initialCrossings ?? []);
+  const [saved, setSaved] = useState(initialSaved);
   const [loading, setLoading] = useState(!initialCrossings);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
@@ -86,6 +88,7 @@ export default function HomeClient({ initialCrossings }: { initialCrossings: Cro
     try {
       const data = await getCrossings();
       setCrossings(data);
+      setSaved(null);
       setLastFetch(new Date().toISOString());
       setError(false);
     } catch {
@@ -270,6 +273,8 @@ export default function HomeClient({ initialCrossings }: { initialCrossings: Cro
           </div>
         </div>
       </header>
+
+      {saved && <SavedNotice saved={saved} />}
 
       {isCbpStale && (
         <div className="bg-yellow-400/10 border-b border-yellow-400/20 px-4 lg:px-8 py-2.5">

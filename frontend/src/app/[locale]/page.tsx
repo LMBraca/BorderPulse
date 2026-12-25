@@ -15,6 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function HomePage() {
-  const crossings = await fetchCrossings();
-  return <HomeClient initialCrossings={crossings} />;
+  const { data, saved } = await fetchCrossings();
+  return <HomeClient initialCrossings={data} initialSaved={saved} />;
 }

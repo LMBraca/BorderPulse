@@ -85,6 +85,17 @@ export interface PredictionResponse {
   isHoliday?: boolean | null;
 }
 
+/** Set when the API didn't answer and the page shows its last good copy: when that was live, and its age at render time. */
+export interface SavedCopy {
+  at: number; // ms epoch
+  mins: number;
+}
+
+/** Age of a saved copy in minutes. now is null while the page hydrates (see useNow). */
+export function savedMinutes(saved: SavedCopy, now: number | null): number {
+  return now === null ? saved.mins : Math.max(saved.mins, Math.floor((now - saved.at) / 60000));
+}
+
 export type WaitStatus = "green" | "yellow" | "red" | "unknown" | "closed";
 
 export function getWaitStatus(

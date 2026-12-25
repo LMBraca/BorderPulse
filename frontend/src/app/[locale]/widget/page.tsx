@@ -18,6 +18,6 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function WidgetPage() {
-  const crossings = (await fetchCrossings()) ?? [];
+  const crossings = (await fetchCrossings()).data ?? []; // for names and lanes; the preview marks its own saved copies
   return <WidgetBuilder crossings={crossings} siteUrl={SITE_URL} />;
 }

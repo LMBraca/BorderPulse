@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { fetchCrossings } from "@/lib/serverData";
+import { fetchCrossingsHourly } from "@/lib/serverData";
 import { localizedUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
 /** Every page in both languages, each listing its translations (hreflang). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const crossings = (await fetchCrossings(3600)) ?? [];
+  const crossings = (await fetchCrossingsHourly()) ?? [];
   const areas = Array.from(new Set(crossings.map((c) => c.area).filter((a): a is string => !!a)));
   const now = new Date();
 

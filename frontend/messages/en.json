@@ -15,6 +15,7 @@
     "stale": "Stale",
     "perDay": "/day",
     "cbpStale": "CBP data hasn't updated in {time}. Showing last known wait times.",
+    "savedCopy": "Live wait times aren't loading. These were saved {mins, plural, one {# minute} other {# minutes}} ago and may have changed.",
     "daysAgo": "{days}d {hrs}h",
     "cbpNoData": "No data available from CBP. Wait times may be unavailable.",
     "openNow": "Open now",
@@ -309,6 +310,7 @@
     "title": "{name} wait times · CronoBorder",
     "unavailable": "Wait times are unavailable right now.",
     "updated": "Updated {ago}",
+    "saved": "Saved {mins}m ago · not live",
     "poweredBy": "CronoBorder"
   },
   "widget": {

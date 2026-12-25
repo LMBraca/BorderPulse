@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 import { EMBED_WIDTH, embedHeight, embedLanes, type EmbedTheme } from "@/lib/embed";
-import { getCrossing } from "@/lib/api";
+import { getCrossing, getCrossings } from "@/lib/api";
 import { SITE_NAME } from "@/lib/site";
 import type { CrossingSummary, LaneWaitTime } from "@/lib/types";
 
@@ -14,9 +14,14 @@ const control = "w-full px-3 py-2 rounded-lg text-sm text-white focus:outline-no
 const controlStyle = { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" };
 
 /** Pick a crossing, language and theme; preview the widget and copy its embed code. */
-export default function WidgetBuilder({ crossings, siteUrl }: { crossings: CrossingSummary[]; siteUrl: string }) {
+export default function WidgetBuilder({ crossings: initial, siteUrl }: { crossings: CrossingSummary[]; siteUrl: string }) {
   const t = useTranslations("widget");
   const locale = useLocale();
+  const [crossings, setCrossings] = useState(initial);
+  // The server couldn't load the list: fetch it here so the picker isn't left empty
+  useEffect(() => {
+    if (initial.length === 0) getCrossings().then(setCrossings).catch(() => undefined);
+  }, [initial]);
   const sorted = useMemo(() => [...crossings].sort((a, b) => a.name.localeCompare(b.name)), [crossings]);
   const [crossingId, setCrossingId] = useState<number>(sorted.find((c) => c.id === 1)?.id ?? sorted[0]?.id ?? 1);
   const [lang, setLang] = useState<"en" | "es">(locale === "es" ? "es" : "en");

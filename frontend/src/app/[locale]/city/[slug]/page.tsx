@@ -9,8 +9,8 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 const SLUG = /^[a-z]+(-[a-z]+)*$/;
 
 async function load(slug: string) {
-  const all = SLUG.test(slug) ? await fetchCrossings() : [];
-  return { all, inArea: all ? all.filter((c) => c.area === slug) : null };
+  const { data: all, saved } = SLUG.test(slug) ? await fetchCrossings() : { data: [], saved: null };
+  return { all, inArea: all ? all.filter((c) => c.area === slug) : null, saved };
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CityPage({ params }: Props) {
   const { slug } = await params;
-  const { all, inArea } = await load(slug);
+  const { all, inArea, saved } = await load(slug);
   if (!SLUG.test(slug) || (inArea !== null && inArea.length === 0)) notFound();
-  return <CityClient slug={slug} initialCrossings={all} />;
+  return <CityClient slug={slug} initialCrossings={all} initialSaved={saved} />;
 }
